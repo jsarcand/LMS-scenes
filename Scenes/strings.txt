@@ -1,0 +1,7 @@
+PLUGIN_SCENES
+	EN	Automations
+	FR	Automatisations
+
+PLUGIN_SCENES_DESC
+	EN	Named automations for players, presets, triggers and the Extras menu.
+	FR	Automatisations nommées pour les platines, les préréglages, les déclencheurs et le menu Extras.
