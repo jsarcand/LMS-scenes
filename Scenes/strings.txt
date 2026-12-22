@@ -3,5 +3,537 @@ PLUGIN_SCENES
 	FR	Automatisations
 
 PLUGIN_SCENES_DESC
-	EN	Named automations for players, presets, triggers and the Extras menu.
-	FR	Automatisations nommées pour les platines, les préréglages, les déclencheurs et le menu Extras.
+	EN	Named automations for players, presets, A/B toggles, track triggers and the Extras menu.
+	FR	Automatisations nommées pour les platines, les préréglages, les bascules A/B, les déclencheurs de titre et le menu Extras.
+
+PLUGIN_SCENES_PAGE_INTRO
+	EN	Configure automations, browse lists, triggers, clocks and A/B toggles on this page. Preset addresses work from the standard web interface.
+	FR	Régler ici les automatisations, les listes de parcours, les déclencheurs, les horloges et les bascules A/B. Les adresses de préréglage marchent depuis l'interface web standard.
+
+PLUGIN_SCENES_NEED_JS
+	EN	This page needs JavaScript in the browser.
+	FR	Cette page a besoin de JavaScript dans le navigateur.
+
+PLUGIN_SCENES_TAB_AUTOMATIONS
+	EN	Automations
+	FR	Automatisations
+
+PLUGIN_SCENES_TAB_LISTS
+	EN	Browse lists
+	FR	Listes de parcours
+
+PLUGIN_SCENES_TAB_TRIGGERS
+	EN	Triggers
+	FR	Déclencheurs
+
+PLUGIN_SCENES_TAB_TOGGLES
+	EN	A/B toggles
+	FR	Bascules A/B
+
+PLUGIN_SCENES_NEW
+	EN	New
+	FR	Nouveau
+
+PLUGIN_SCENES_EDIT
+	EN	Edit
+	FR	Modifier
+
+PLUGIN_SCENES_RENAME
+	EN	Rename
+	FR	Renommer
+
+PLUGIN_SCENES_DUPLICATE
+	EN	Duplicate
+	FR	Dupliquer
+
+PLUGIN_SCENES_DELETE
+	EN	Delete
+	FR	Supprimer
+
+PLUGIN_SCENES_RUN
+	EN	Run
+	FR	Lancer
+
+PLUGIN_SCENES_SAVE
+	EN	Save
+	FR	Enregistrer
+
+PLUGIN_SCENES_CANCEL
+	EN	Cancel
+	FR	Annuler
+
+PLUGIN_SCENES_BACK
+	EN	Back to the list
+	FR	Retour à la liste
+
+PLUGIN_SCENES_ADD
+	EN	Add
+	FR	Ajouter
+
+PLUGIN_SCENES_REMOVE
+	EN	Remove
+	FR	Retirer
+
+PLUGIN_SCENES_UP
+	EN	Up
+	FR	Monter
+
+PLUGIN_SCENES_DOWN
+	EN	Down
+	FR	Descendre
+
+PLUGIN_SCENES_COPY
+	EN	Copy
+	FR	Copier
+
+PLUGIN_SCENES_COPIED
+	EN	Copied
+	FR	Copié
+
+PLUGIN_SCENES_NAME
+	EN	Name
+	FR	Nom
+
+PLUGIN_SCENES_DESCRIPTION
+	EN	Description
+	FR	Description
+
+PLUGIN_SCENES_PLAYER
+	EN	Player
+	FR	Platine
+
+PLUGIN_SCENES_THIS_PLAYER
+	EN	This player
+	FR	Cette platine
+
+PLUGIN_SCENES_ALL_PLAYERS
+	EN	Every player
+	FR	Toutes les platines
+
+PLUGIN_SCENES_FIRST_PLAYER
+	EN	First available player
+	FR	Première platine disponible
+
+PLUGIN_SCENES_GROUP
+	EN	group
+	FR	groupe
+
+PLUGIN_SCENES_STEPS
+	EN	Steps
+	FR	Étapes
+
+PLUGIN_SCENES_ADD_STEP
+	EN	Add a step
+	FR	Ajouter une étape
+
+PLUGIN_SCENES_NO_AUTOMATIONS
+	EN	No automations yet.
+	FR	Aucune automatisation.
+
+PLUGIN_SCENES_NO_PLAYERS
+	EN	No player is connected. Run needs a player.
+	FR	Aucune platine n'est connectée. Lancer demande une platine.
+
+PLUGIN_SCENES_PRESET
+	EN	Preset address
+	FR	Adresse de préréglage
+
+PLUGIN_SCENES_PRESET_ALT
+	EN	Alternate preset
+	FR	Préréglage alternatif
+
+PLUGIN_SCENES_PRESET_HELP
+	EN	A preset uses this address. With another automation and an hour, that other automation runs from that hour until the end of the day.
+	FR	Un préréglage utilise cette adresse. Avec une autre automatisation et une heure, celle-ci part de cette heure jusqu'à la fin de la journée.
+
+PLUGIN_SCENES_ALT_SCENE
+	EN	Other automation
+	FR	Autre automatisation
+
+PLUGIN_SCENES_FROM_HOUR
+	EN	From hour
+	FR	À partir de l'heure
+
+PLUGIN_SCENES_SAVE_FIRST
+	EN	Save the automation to get its preset address.
+	FR	Enregistrer l'automatisation pour obtenir son adresse de préréglage.
+
+PLUGIN_SCENES_NEED_ALT
+	EN	Choose another automation for the alternate address.
+	FR	Choisir une autre automatisation pour l'adresse alternative.
+
+PLUGIN_SCENES_LIMIT_AUTOMATIONS
+	EN	The server keeps at most 50 automations.
+	FR	Le serveur garde au plus 50 automatisations.
+
+PLUGIN_SCENES_LIMIT_STEPS
+	EN	At most 20 steps.
+	FR	Au plus 20 étapes.
+
+PLUGIN_SCENES_LIMIT_BRANCH
+	EN	At most 12 steps on each side.
+	FR	Au plus 12 étapes de chaque côté.
+
+PLUGIN_SCENES_LIMIT_RULES
+	EN	At most 12 conditions.
+	FR	Au plus 12 conditions.
+
+PLUGIN_SCENES_SAVED
+	EN	Saved.
+	FR	Enregistré.
+
+PLUGIN_SCENES_FAILED
+	EN	The server did not accept that change.
+	FR	Le serveur n'a pas accepté ce changement.
+
+PLUGIN_SCENES_LOADING
+	EN	Loading…
+	FR	Chargement…
+
+PLUGIN_SCENES_UNAVAILABLE
+	EN	The scenes commands did not answer.
+	FR	Les commandes scenes n'ont pas répondu.
+
+PLUGIN_SCENES_CONFIRM_DELETE
+	EN	Delete this automation?
+	FR	Supprimer cette automatisation ?
+
+PLUGIN_SCENES_CONFIRM_DELETE_LIST
+	EN	Delete this list?
+	FR	Supprimer cette liste ?
+
+PLUGIN_SCENES_CONFIRM_DELETE_TRIGGER
+	EN	Remove this trigger?
+	FR	Retirer ce déclencheur ?
+
+PLUGIN_SCENES_DISCARD
+	EN	Discard unsaved changes?
+	FR	Abandonner les changements ?
+
+PLUGIN_SCENES_NONE
+	EN	None
+	FR	Aucun
+
+PLUGIN_SCENES_FAVORITE
+	EN	Favorite
+	FR	Favori
+
+PLUGIN_SCENES_LIST
+	EN	List
+	FR	Liste
+
+PLUGIN_SCENES_RESET_MINUTES
+	EN	Reset (minutes, 0 keeps the place)
+	FR	Remise à zéro (minutes, 0 garde la place)
+
+PLUGIN_SCENES_ITEMS
+	EN	Items
+	FR	Éléments
+
+PLUGIN_SCENES_NO_LISTS
+	EN	No browse lists yet.
+	FR	Aucune liste de parcours.
+
+PLUGIN_SCENES_LIMIT_LISTS
+	EN	At most 30 lists, 40 favorites each.
+	FR	Au plus 30 listes, 40 favoris chacune.
+
+PLUGIN_SCENES_LATITUDE
+	EN	Latitude
+	FR	Latitude
+
+PLUGIN_SCENES_LONGITUDE
+	EN	Longitude
+	FR	Longitude
+
+PLUGIN_SCENES_SUN_HELP
+	EN	The sun test uses this position. An empty position makes that test false.
+	FR	Le test du soleil utilise cette position. Une position vide rend ce test faux.
+
+PLUGIN_SCENES_WHEN
+	EN	When
+	FR	Quand
+
+PLUGIN_SCENES_HOUR
+	EN	Hour
+	FR	Heure
+
+PLUGIN_SCENES_MINUTE
+	EN	Minute
+	FR	Minute
+
+PLUGIN_SCENES_FIELD
+	EN	Field
+	FR	Champ
+
+PLUGIN_SCENES_CONTAINS
+	EN	Contains
+	FR	Contient
+
+PLUGIN_SCENES_DOOR_PLAY
+	EN	Playback starts
+	FR	La lecture commence
+
+PLUGIN_SCENES_DOOR_STOP
+	EN	Playback stops
+	FR	La lecture s'arrête
+
+PLUGIN_SCENES_DOOR_OFF
+	EN	Player powers off
+	FR	La platine s'éteint
+
+PLUGIN_SCENES_DOOR_JOIN
+	EN	Player joins a group
+	FR	La platine rejoint un groupe
+
+PLUGIN_SCENES_DOOR_LEAVE
+	EN	Player leaves a group
+	FR	La platine quitte un groupe
+
+PLUGIN_SCENES_DOOR_TRACK
+	EN	Current track matches
+	FR	Le morceau en cours correspond
+
+PLUGIN_SCENES_DOOR_TIME
+	EN	At a set time
+	FR	À une heure fixe
+
+PLUGIN_SCENES_NO_TRIGGERS
+	EN	No triggers yet.
+	FR	Aucun déclencheur.
+
+PLUGIN_SCENES_LIMIT_CLOCKS
+	EN	At most 20 clocks.
+	FR	Au plus 20 horloges.
+
+PLUGIN_SCENES_LIMIT_TRIGGERS
+	EN	Player events and track triggers together stop at 40.
+	FR	Les événements de platine et les déclencheurs de titre s'arrêtent ensemble à 40.
+
+PLUGIN_SCENES_SAVE_TRIGGERS
+	EN	Save triggers
+	FR	Enregistrer les déclencheurs
+
+PLUGIN_SCENES_CLOCKS_COUNT
+	EN	Clocks reported by the server: %1.
+	FR	Horloges annoncées par le serveur : %1.
+
+PLUGIN_SCENES_TRIGGER_NEEDS_SCENE
+	EN	Each trigger needs an automation.
+	FR	Chaque déclencheur a besoin d'une automatisation.
+
+PLUGIN_SCENES_STATE
+	EN	State
+	FR	État
+
+PLUGIN_SCENES_RESET_A
+	EN	Reset to A
+	FR	Remettre à A
+
+PLUGIN_SCENES_NO_TOGGLES
+	EN	No stored toggle yet. A toggle appears here after an automation runs it, or after a reset.
+	FR	Aucune bascule enregistrée. Une bascule apparaît ici après qu'une automatisation l'a jouée, ou après une remise à zéro.
+
+PLUGIN_SCENES_NEXT
+	EN	Next
+	FR	Prochaine
+
+PLUGIN_SCENES_STATE_A
+	EN	State A
+	FR	État A
+
+PLUGIN_SCENES_STATE_B
+	EN	State B
+	FR	État B
+
+PLUGIN_SCENES_TOGGLE_HASH
+	EN	This name is stored under a server key. The A/B toggles tab shows that key after the automation runs.
+	FR	Ce nom est gardé sous une clé du serveur. L'onglet des bascules montre cette clé après que l'automatisation a tourné.
+
+PLUGIN_SCENES_COMBINATION
+	EN	Combination
+	FR	Combinaison
+
+PLUGIN_SCENES_CONDITION
+	EN	Condition
+	FR	Condition
+
+PLUGIN_SCENES_ADD_CONDITION
+	EN	Add a condition
+	FR	Ajouter une condition
+
+PLUGIN_SCENES_NOT
+	EN	Not
+	FR	Pas
+
+PLUGIN_SCENES_FROM
+	EN	From
+	FR	De
+
+PLUGIN_SCENES_TO
+	EN	To
+	FR	À
+
+PLUGIN_SCENES_AND
+	EN	All (AND)
+	FR	Toutes (ET)
+
+PLUGIN_SCENES_OR
+	EN	Any (OR)
+	FR	Une parmi (OU)
+
+PLUGIN_SCENES_PLAYING
+	EN	Playing
+	FR	Lecture
+
+PLUGIN_SCENES_PAUSED
+	EN	Paused
+	FR	Pause
+
+PLUGIN_SCENES_STOPPED
+	EN	Stopped
+	FR	Arrêt
+
+PLUGIN_SCENES_ON
+	EN	On
+	FR	Allumée
+
+PLUGIN_SCENES_OFF
+	EN	Off
+	FR	Éteinte
+
+PLUGIN_SCENES_ABOVE
+	EN	Above
+	FR	Au-dessus
+
+PLUGIN_SCENES_BELOW
+	EN	Below
+	FR	Au-dessous
+
+PLUGIN_SCENES_COMPARE
+	EN	Compare
+	FR	Comparer
+
+PLUGIN_SCENES_VALUE
+	EN	Value
+	FR	Valeur
+
+PLUGIN_SCENES_TITLE
+	EN	Title
+	FR	Titre
+
+PLUGIN_SCENES_ARTIST
+	EN	Artist
+	FR	Artiste
+
+PLUGIN_SCENES_GENRE
+	EN	Genre
+	FR	Genre
+
+PLUGIN_SCENES_PLAYLIST
+	EN	Playlist
+	FR	Liste de lecture
+
+PLUGIN_SCENES_SOURCE
+	EN	Source
+	FR	Source
+
+PLUGIN_SCENES_RADIO
+	EN	Radio
+	FR	Radio
+
+PLUGIN_SCENES_FILE
+	EN	Library file
+	FR	Fichier
+
+PLUGIN_SCENES_OTHER
+	EN	Other
+	FR	Autre
+
+PLUGIN_SCENES_OTHER_PLAYER
+	EN	Other player
+	FR	Autre platine
+
+PLUGIN_SCENES_TOGGLE_NAME
+	EN	Toggle name
+	FR	Nom de la bascule
+
+PLUGIN_SCENES_SUBWOOFER
+	EN	Subwoofer
+	FR	Caisson
+
+PLUGIN_SCENES_DEVICE
+	EN	Device id
+	FR	Identifiant d'appareil
+
+PLUGIN_SCENES_MODE
+	EN	Mode
+	FR	Mode
+
+PLUGIN_SCENES_MUSIC
+	EN	Music
+	FR	Musique
+
+PLUGIN_SCENES_MOVIE
+	EN	Movie
+	FR	Cinéma
+
+PLUGIN_SCENES_NIGHT
+	EN	Night
+	FR	Nuit
+
+PLUGIN_SCENES_MO
+	EN	Mo
+	FR	Lu
+
+PLUGIN_SCENES_TU
+	EN	Tu
+	FR	Ma
+
+PLUGIN_SCENES_WE
+	EN	We
+	FR	Me
+
+PLUGIN_SCENES_TH
+	EN	Th
+	FR	Je
+
+PLUGIN_SCENES_FR_DAY
+	EN	Fr
+	FR	Ve
+
+PLUGIN_SCENES_SA
+	EN	Sa
+	FR	Sa
+
+PLUGIN_SCENES_SU
+	EN	Su
+	FR	Di
+
+PLUGIN_SCENES_CHOOSE
+	EN	Choose
+	FR	Choisir
+
+PLUGIN_SCENES_BRANCH_EMPTY
+	EN	No step on this side.
+	FR	Aucune étape de ce côté.
+
+PLUGIN_SCENES_NEED_NAME
+	EN	A name is required.
+	FR	Un nom est requis.
+
+PLUGIN_SCENES_RUN_PLAYER
+	EN	Player for Run
+	FR	Platine pour Lancer
+
+PLUGIN_SCENES_RAN
+	EN	Started on the chosen player.
+	FR	Lancée sur la platine choisie.
+
+PLUGIN_SCENES_PLACEHOLDERS
+	EN	{player}, {title}, {artist}, {album}, {genre} and {playlist} are filled in when the step runs.
+	FR	{player}, {title}, {artist}, {album}, {genre} et {playlist} sont remplis au moment de l'étape.
+
+PLUGIN_SCENES_AT_LIMIT
+	EN	That list is full.
+	FR	Cette liste est pleine.

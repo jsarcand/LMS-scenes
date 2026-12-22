@@ -3,8 +3,9 @@
 	<id>7c2a9e14-5b31-4f0a-9c6e-1d8a4b0e6f21</id>
 	<name>PLUGIN_SCENES</name>
 	<module>Plugins::Scenes::Plugin</module>
-	<version>0.1.0</version>
+	<version>0.2.1</version>
 	<description>PLUGIN_SCENES_DESC</description>
+	<optionsURL>plugins/Scenes/settings/basic.html</optionsURL>
 	<creator>jsarcand</creator>
 	<defaultState>enabled</defaultState>
 	<targetApplication>

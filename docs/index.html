@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LMS-scenes</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f3f0e8;
+    --ink: #1b1916;
+    --muted: #5c574e;
+    --paper: #fbfaf6;
+    --rule: #ddd6c8;
+    --mark: #1d4a38;
+    --mark-soft: #e4f0ea;
+    --code: #efeae0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #121411;
+      --ink: #f3f0e8;
+      --muted: #b7b1a6;
+      --paper: #1c1f1a;
+      --rule: #34382f;
+      --mark: #9ed4b4;
+      --mark-soft: #1a2c22;
+      --code: #262922;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 1.05rem/1.6 "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+  }
+  a { color: var(--mark); }
+  a:hover { text-decoration-thickness: 2px; }
+  header, main, footer { width: min(42rem, calc(100% - 2.5rem)); margin-inline: auto; }
+  header { padding: 2.5rem 0 1.25rem; }
+  .kicker {
+    margin: 0 0 0.4rem;
+    color: var(--mark);
+    font: 0.78rem/1.2 ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  h1 { margin: 0; font-size: clamp(2rem, 6vw, 2.8rem); line-height: 1.1; font-weight: 600; }
+  .lede { margin: 1rem 0 0; font-size: 1.15rem; }
+  nav { margin-top: 1.1rem; font: 0.95rem/1.4 ui-sans-serif, system-ui, sans-serif; }
+  nav a { margin-right: 1rem; }
+  main { padding-bottom: 2rem; }
+  section {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    padding: 1.25rem 1.35rem 1.4rem;
+    margin: 1rem 0;
+  }
+  h2 { margin: 0 0 0.7rem; font-size: 1.45rem; line-height: 1.2; }
+  h3 { margin: 1.2rem 0 0.4rem; font-size: 1.12rem; }
+  p { margin: 0.6rem 0; }
+  ul, ol { margin: 0.4rem 0 0.6rem; padding-left: 1.2rem; }
+  li + li { margin-top: 0.35rem; }
+  dl { display: grid; grid-template-columns: 8.5rem 1fr; gap: 0.35rem 0.8rem; margin: 0.4rem 0 0; }
+  dt { color: var(--muted); font: 0.92rem/1.4 ui-sans-serif, system-ui, sans-serif; }
+  dd { margin: 0; }
+  code {
+    font: 0.88em/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    background: var(--code);
+    padding: 0.05em 0.3em;
+    border-radius: 4px;
+    overflow-wrap: anywhere;
+  }
+  .url {
+    display: block;
+    margin: 0.6rem 0;
+    padding: 0.7rem 0.8rem;
+    background: var(--mark-soft);
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+    font: 0.86rem/1.45 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  footer {
+    padding: 0 0 2.5rem;
+    color: var(--muted);
+    font: 0.92rem/1.45 ui-sans-serif, system-ui, sans-serif;
+  }
+  @media (max-width: 36rem) {
+    header, main, footer { width: min(42rem, calc(100% - 1.5rem)); }
+    section { padding: 1rem 0.95rem 1.1rem; }
+    dl { grid-template-columns: 1fr; gap: 0.1rem; }
+    dd { margin-bottom: 0.55rem; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <p class="kicker">Lyrion Music Server plugin</p>
+  <h1>LMS-scenes</h1>
+  <p class="lede">Named automations for a player: an ordered list of steps, started from Extras, a preset, a clock, or a change in playback, power, sync or the current track.</p>
+  <nav>
+    <a href="#english">English</a>
+    <a href="#français">Français</a>
+    <a href="https://github.com/jsarcand/LMS-scenes">GitHub</a>
+  </nav>
+</header>
+<main>
+  <section id="english" lang="en">
+    <h2>English</h2>
+    <p>In the interface the plugin is named <strong>Automations</strong>. The names of the steps are French. A <code>scene://</code> address runs the automation and leaves the current queue in place.</p>
+    <dl>
+      <dt>Version</dt><dd>0.2.1</dd>
+      <dt>Requires</dt><dd>Lyrion Music Server 8.0 or later</dd>
+      <dt>Author</dt><dd>JS Arcand assisted by Grok</dd>
+    </dl>
+
+    <h3>What is kept</h3>
+    <p>The server keeps up to 50 automations in the <code>plugin.scenes</code> preferences. Each one has a name, an optional description, and up to 20 steps. A branching step holds at most 12 steps on each side. Branches stay on one level. The same automation on the same player is skipped when it ran less than 0.4 seconds ago. The name appears briefly on the player.</p>
+
+    <h3>Starting an automation</h3>
+    <ul>
+      <li><strong>Extras.</strong> The menu lists the names. Choosing one runs it on that player.</li>
+      <li><strong>Preset.</strong> The address is <code>scene://</code> plus the automation id. <code>playlist play</code>, <code>load</code> and <code>resume</code> of that address run the automation and leave the queue. With <code>alt</code> (another id) and <code>from</code> (an hour from 0 to 23), the other automation runs from that hour until the end of the day, in local time.</li>
+      <li><strong>Preset button.</strong> A key <code>preset_</code> or <code>playPreset_</code> whose stored address starts with <code>scene:</code> is handled the same way.</li>
+      <li><strong>Command.</strong> <code>scenes run</code> and the id, sent to a player.</li>
+      <li><strong>Clock.</strong> A local hour and minute, on one player. If that player is absent, the first player known to the server is used, group players aside. Each clock runs once during that minute. At most 20 clocks.</li>
+      <li><strong>Player event.</strong> Playback starts, playback stops, the player powers off, it joins a sync group, or it leaves one. A pause stays in the same session. A full stop waits one second, and is dropped when the player powers off or plays again. The same player and event is ignored for the next 3 seconds. Group players are left out. An empty player field means every player.</li>
+      <li><strong>Track.</strong> On a new song, when the title, artist, genre or playlist contains a text. The match ignores case. An empty text matches nothing. Each track fires that trigger once. The player can be limited to one. The automation name and the current track are shown. Player events and track triggers together stop at 40.</li>
+    </ul>
+    <p>Playback starts at the beginning of a session, including a resume. A later song in that session still runs track triggers, and stays in the same session.</p>
+
+    <h3>Steps</h3>
+    <p>The catalogue is grouped as Lecture, Platine, Synchroniser, Transférer, Enchaînement and Autres.</p>
+    <ul>
+      <li><strong>Playback.</strong> Silence pauses every playing player. Pause, Play or pause, Play, and Stop act on this player. Shuffle (off, titles or albums) and repeat (off, this title or the whole list) are written on the sync master. Play a favorite plays that favorite. Browse plays the next, previous or random item of a named favorite list and shows the name. Volume sets a level, or raises or lowers it, and stays between a floor and a ceiling from 0 to 100.</li>
+      <li><strong>Player.</strong> Power on and Power off act on this player. Power off all, Power off the others, and Power off all except one turn those players off and leave their queues. If the exception is empty, this player is kept. Sleep sets the sleep timer from 0 to 240 minutes. Silence and the power-off steps skip players whose model is a group.</li>
+      <li><strong>Synchronize.</strong> Join the last player that was powered on. Join a player that is playing. Bring every other player here. Leave the group and keep playback. Group with a chosen player leaves the group when this player is already in one, and keeps playback; otherwise it joins that player, or that player's group.</li>
+      <li><strong>Transfer.</strong> Transfer to hands this queue to the chosen player, which powers on and resumes when this one was playing, then this player is cleared and powered off. Retrieve from clears and powers off the chosen player, and this player receives the queue. When the two already share a group, the one that yields leaves, is cleared and powered off, and the other keeps the music. The player list for Group with and for transfer includes group players. A group player is powered off and back on around the move.</li>
+      <li><strong>Flow.</strong> Condition runs Si vrai or Sinon. Up to 12 tests, joined by all of them or by any one. Each test can be reversed. Wait holds the next step for 0 to 600 seconds. Notification shows a text on the player for about five seconds, and asks Material Skin to show the same text. An empty text is shown as Prête. A/B toggle runs state A or state B, then switches and keeps the new state after a restart. A name shares one toggle. With no name, the key is the automation id.</li>
+      <li><strong>Call.</strong> GET or POST to an http or https address, with an optional body. A body that starts with <code>{</code> or <code>[</code> is sent as JSON. The request times out after about 5 seconds. An optional pause of 0 to 30 seconds follows a request that was sent.</li>
+    </ul>
+    <p><code>{player}</code>, <code>{title}</code>, <code>{artist}</code>, <code>{album}</code>, <code>{genre}</code> and <code>{playlist}</code> are filled in a notification and in a call. In the call address, those values are escaped.</p>
+    <p>Browse keeps up to 30 lists of 40 favorite ids in the same preferences. Each player keeps a place in each list. A reset of 0 keeps that place. A reset from 1 to 10080 minutes starts over after the delay: next at the first item, previous at the last, random anywhere. Next and previous wrap. Random skips the item just played when the list has more than one. An unknown list shows Liste inconnue. An empty list shows Liste vide.</p>
+
+    <h3>Conditions</h3>
+    <p>A condition can name another player. The tests then use that player. The sun test uses the latitude and longitude saved with the triggers. Down is below the horizon, with a 0.833° margin. An empty position makes that test false. The subwoofer test reads the mode stored by the Bluetooth plugin for one device id. With no stored mode, the test is false.</p>
+    <ul>
+      <li>The sun is down.</li>
+      <li>The player is synchronized, or synchronized with a chosen player.</li>
+      <li>A local time range, including one that crosses midnight. The start is included and the end is excluded.</li>
+      <li>A weekday.</li>
+      <li>Playing, paused or stopped.</li>
+      <li>Power on or off.</li>
+      <li>Volume above or below a value. An equal volume matches neither.</li>
+      <li>The title, artist, genre or playlist contains a text, without regard to case.</li>
+      <li>The source, from the track address: Spotify, TIDAL, Qobuz, Deezer, YouTube, AirPlay, Bluetooth, a file, a radio, or anything else.</li>
+      <li>The state of a named A/B toggle.</li>
+      <li>A stored subwoofer mode.</li>
+      <li>The player is present on the server. A player the server still lists counts as connected.</li>
+    </ul>
+
+    <h3>Editing</h3>
+    <p>Editing goes through the <code>scenes</code> commands: <code>items</code>, <code>modules</code>, <code>players</code>, <code>favorites</code>, <code>save</code>, <code>delete</code>, <code>lists</code>, <code>clocks</code>, <code>doors</code>, <code>toggles</code>, <code>toggle</code>, <code>now</code>, <code>tracktest</code>, <code>condtest</code>, <code>menu</code> and <code>run</code>. The same commands power the settings page: Settings → Advanced/Plugins → Automations. In standard Material Skin, open the plugin settings for Automations. Notification is the Material Skin call in this plugin. Another plugin can add a step with <code>Plugins::Scenes::Plugin->addModule</code>.</p>
+
+    <h3>Installation</h3>
+    <ol>
+      <li>Copy the <code>Scenes</code> folder into the Lyrion Plugins folder. Leave <code>install.xml</code> at the root of that folder.</li>
+      <li>Restart Lyrion.</li>
+    </ol>
+    <p>Once this repository is published, add the repository address under Settings → Plugins → additional repositories:</p>
+    <p class="url">https://raw.githubusercontent.com/jsarcand/LMS-scenes/main/repo.xml</p>
+  </section>
+
+  <section id="français" lang="fr">
+    <h2>Français</h2>
+    <p>Dans l'interface, le plugin s'appelle <strong>Automatisations</strong>. Les noms des étapes sont en français. Une adresse <code>scene://</code> lance l'automatisation et laisse la file en place.</p>
+    <dl>
+      <dt>Version</dt><dd>0.2.1</dd>
+      <dt>Prérequis</dt><dd>Lyrion Music Server 8.0 ou plus récent</dd>
+      <dt>Auteur</dt><dd>JS Arcand, assisté par Grok</dd>
+    </dl>
+
+    <h3>Ce qui est gardé</h3>
+    <p>Le serveur garde jusqu'à 50 automatisations dans les préférences <code>plugin.scenes</code>. Chacune a un nom, une description facultative, et jusqu'à 20 étapes. Une étape qui branche en contient au plus 12 de chaque côté. Les branches restent sur un seul niveau. La même automatisation sur la même platine est ignorée si elle a déjà tourné il y a moins de 0,4 s. Le nom s'affiche brièvement sur la platine.</p>
+
+    <h3>Lancer une automatisation</h3>
+    <ul>
+      <li><strong>Extras.</strong> Le menu liste les noms. Le choix lance l'automatisation sur cette platine.</li>
+      <li><strong>Préréglage.</strong> L'adresse est <code>scene://</code> suivi de l'identifiant. <code>playlist play</code>, <code>load</code> et <code>resume</code> de cette adresse lancent l'automatisation et laissent la file. Avec <code>alt</code> (un autre identifiant) et <code>from</code> (une heure de 0 à 23), l'autre automatisation part de cette heure jusqu'à la fin de la journée, en heure locale.</li>
+      <li><strong>Touche de préréglage.</strong> Une touche <code>preset_</code> ou <code>playPreset_</code> dont l'adresse enregistrée commence par <code>scene:</code> est traitée de la même façon.</li>
+      <li><strong>Commande.</strong> <code>scenes run</code> et l'identifiant, envoyés à une platine.</li>
+      <li><strong>Horloge.</strong> Une heure et une minute locales, sur une platine. Si cette platine est absente, la première platine connue du serveur est utilisée, hors platines de groupe. Chaque horloge part une fois dans cette minute. Au plus 20 horloges.</li>
+      <li><strong>Événement de platine.</strong> La lecture commence, la lecture s'arrête, la platine s'éteint, elle rejoint un groupe, ou elle le quitte. Une pause reste dans la même session. Un arrêt complet attend une seconde, et il tombe si la platine s'éteint ou se remet à jouer. La même platine et le même événement sont ignorés pendant les 3 secondes suivantes. Les platines de type groupe restent hors de ces événements. Un champ platine vide vise toutes les platines.</li>
+      <li><strong>Titre.</strong> À un nouveau morceau, quand le titre, l'artiste, le genre ou la liste de lecture contient un texte. La casse est ignorée. Un texte vide ne correspond à rien. Chaque morceau lance ce déclencheur une fois. La platine peut être limitée à une seule. Le nom de l'automatisation et le morceau en cours s'affichent. Les événements de platine et les déclencheurs de titre s'arrêtent ensemble à 40.</li>
+    </ul>
+    <p>La lecture commence au début d'une session, y compris une reprise. Un morceau suivant dans cette session lance encore les déclencheurs de titre, et reste dans la même session.</p>
+
+    <h3>Étapes</h3>
+    <p>Le catalogue est groupé en Lecture, Platine, Synchroniser, Transférer, Enchaînement et Autres.</p>
+    <ul>
+      <li><strong>Lecture.</strong> Silence met en pause chaque platine qui joue. Pause, Lecture ou pause, Jouer et Arrêt agissent sur cette platine. Lecture aléatoire (désactivé, titres ou albums) et Répéter (désactivé, ce titre ou toute la liste) s'écrivent sur le maître du groupe. Lire un favori joue ce favori. Parcourir joue l'élément suivant, précédent ou aléatoire d'une liste nommée, et en affiche le nom. Volume fixe un niveau, ou le monte ou le baisse, et reste entre un plancher et un plafond de 0 à 100.</li>
+      <li><strong>Platine.</strong> Allumer et Éteindre agissent sur cette platine. Tout éteindre, Éteindre les autres et Éteindre tout sauf éteignent ces platines et laissent leurs listes. Si l'exception est vide, cette platine reste. Veille règle la minuterie de 0 à 240 minutes. Silence et les extinctions laissent de côté les platines dont le modèle est un groupe.</li>
+      <li><strong>Synchroniser.</strong> Rejoindre le dernier allumé. Rejoindre ce qui joue. Tout le monde ici. Quitter le groupe et garder la lecture. Groupe avec une platine choisie quitte le groupe si cette platine y est déjà, et garde la lecture ; sinon elle rejoint la platine choisie, ou le groupe de celle-ci.</li>
+      <li><strong>Transférer.</strong> Transférer à envoie la file en cours à la platine choisie, qui s'allume et reprend si quelque chose jouait, puis cette platine est vidée et éteinte. Récupérer de vide et éteint la platine choisie, et cette platine reçoit la file. Si les deux partagent déjà un groupe, celle qui cède le quitte, est vidée et éteinte, et l'autre garde la musique. La liste des platines pour Groupe avec et pour le transfert comprend les platines de groupe. Une platine de type groupe est éteinte puis rallumée autour du transfert.</li>
+      <li><strong>Enchaînement.</strong> Condition joue Si vrai ou Sinon. Jusqu'à 12 tests, réunis par tous ou par un seul. Chaque test peut être inversé. Attendre retient l'étape suivante de 0 à 600 secondes. Notification affiche un texte sur la platine pendant environ cinq secondes, et demande à Material Skin d'afficher le même texte. Un texte vide s'affiche comme Prête. Bascule A/B joue l'état A ou l'état B, puis passe à l'autre et conserve le nouvel état après un redémarrage. Un nom partage une bascule. Sans nom, la clé est l'identifiant de l'automatisation.</li>
+      <li><strong>Appel.</strong> GET ou POST vers une adresse http ou https, avec un corps facultatif. Un corps qui commence par <code>{</code> ou <code>[</code> part en JSON. La requête expire après environ 5 secondes. Une pause facultative de 0 à 30 secondes suit une requête qui a été envoyée.</li>
+    </ul>
+    <p><code>{player}</code>, <code>{title}</code>, <code>{artist}</code>, <code>{album}</code>, <code>{genre}</code> et <code>{playlist}</code> sont remplis dans une notification et dans un appel. Dans l'adresse de l'appel, ces valeurs sont échappées.</p>
+    <p>Parcourir garde jusqu'à 30 listes de 40 identifiants de favoris dans les mêmes préférences. Chaque platine garde sa place dans chaque liste. Une remise à zéro de 0 garde cette place. Une remise de 1 à 10080 minutes reprend après le délai : suivant au premier, précédent au dernier, aléatoire n'importe où. Suivant et précédent bouclent. L'aléatoire saute l'élément qui vient d'être joué quand la liste en a plus d'un. Une liste inconnue affiche Liste inconnue. Une liste vide affiche Liste vide.</p>
+
+    <h3>Conditions</h3>
+    <p>Une condition peut nommer une autre platine. Les tests utilisent alors cette platine. Le test du soleil utilise la latitude et la longitude enregistrées avec les déclencheurs. Couché veut dire sous l'horizon, avec une marge de 0,833°. Une position vide rend ce test faux. Le test du caisson lit le mode enregistré par le plugin Bluetooth pour un identifiant d'appareil. Sans mode enregistré, le test est faux.</p>
+    <ul>
+      <li>Le soleil est couché.</li>
+      <li>La platine est synchronisée, ou synchronisée avec une platine choisie.</li>
+      <li>Une plage horaire locale, y compris une plage qui passe minuit. Le début est inclus et la fin est exclue.</li>
+      <li>Un jour de la semaine.</li>
+      <li>Lecture, pause ou arrêt.</li>
+      <li>Allumée ou éteinte.</li>
+      <li>Volume au-dessus ou au-dessous d'une valeur. Un volume égal ne correspond à aucun des deux.</li>
+      <li>Le titre, l'artiste, le genre ou la liste de lecture contient un texte, sans tenir compte de la casse.</li>
+      <li>La source, depuis l'adresse du morceau : Spotify, TIDAL, Qobuz, Deezer, YouTube, AirPlay, Bluetooth, un fichier, une radio, ou autre.</li>
+      <li>L'état d'une bascule A/B nommée.</li>
+      <li>Un mode de caisson enregistré.</li>
+      <li>La platine est présente sur le serveur. Une platine que le serveur liste encore compte comme connectée.</li>
+    </ul>
+
+    <h3>Édition</h3>
+    <p>L'édition passe par les commandes <code>scenes</code> : <code>items</code>, <code>modules</code>, <code>players</code>, <code>favorites</code>, <code>save</code>, <code>delete</code>, <code>lists</code>, <code>clocks</code>, <code>doors</code>, <code>toggles</code>, <code>toggle</code>, <code>now</code>, <code>tracktest</code>, <code>condtest</code>, <code>menu</code> et <code>run</code>. Ces commandes alimentent la page de réglages : Réglages → Avancé/Plugins → Automatisations. Dans Material Skin standard, ouvrir les réglages du plugin Automatisations. La notification est l'appel à Material Skin dans ce plugin. Un autre plugin peut ajouter une étape avec <code>Plugins::Scenes::Plugin->addModule</code>.</p>
+
+    <h3>Installation</h3>
+    <ol>
+      <li>Copier le dossier <code>Scenes</code> dans le dossier Plugins de Lyrion. Laisser <code>install.xml</code> à la racine de ce dossier.</li>
+      <li>Relancer Lyrion.</li>
+    </ol>
+    <p>Une fois le dépôt publié, ajouter l'adresse du dépôt dans Réglages → Greffons → dépôts supplémentaires :</p>
+    <p class="url">https://raw.githubusercontent.com/jsarcand/LMS-scenes/main/repo.xml</p>
+  </section>
+</main>
+<footer>
+  <p>LMS-scenes 0.2.1 · JS Arcand assisted by Grok · <a href="https://github.com/jsarcand/LMS-scenes">github.com/jsarcand/LMS-scenes</a></p>
+</footer>
+</body>
+</html>

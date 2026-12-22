@@ -51,6 +51,7 @@ sub initPlugin {
 		sunLon     => '',
 		lists      => [],
 		cursors    => [],
+		toggles    => {},
 	});
 
 	$class->SUPER::initPlugin(@_);
@@ -72,6 +73,11 @@ sub initPlugin {
 	Slim::Control::Request::addDispatch(['scenes', 'lists'], [0, 1, 1, \&_listsQuery]);
 	Slim::Control::Request::addDispatch(['scenes', 'lists', 'save'], [0, 0, 1, \&_listsSave]);
 	Slim::Control::Request::addDispatch(['scenes', 'lists', 'delete'], [0, 0, 1, \&_listsDelete]);
+	Slim::Control::Request::addDispatch(['scenes', 'toggles'], [0, 1, 1, \&_togglesQuery]);
+	Slim::Control::Request::addDispatch(['scenes', 'toggle'], [0, 0, 1, \&_toggleCmd]);
+	Slim::Control::Request::addDispatch(['scenes', 'now'], [1, 1, 1, \&_nowQuery]);
+	Slim::Control::Request::addDispatch(['scenes', 'tracktest'], [1, 1, 1, \&_trackTest]);
+	Slim::Control::Request::addDispatch(['scenes', 'condtest'], [1, 1, 1, \&_condTest]);
 
 	Slim::Control::Request::subscribe(\&_powerNote, [['power']]);
 	Slim::Control::Request::subscribe(\&_playerEvent, [['playlist'], ['newsong', 'stop', 'pause', 'sync']]);
@@ -91,6 +97,11 @@ sub initPlugin {
 			},
 		},
 	}], 'extras');
+
+	if (main::WEBUI) {
+		require Plugins::Scenes::Settings;
+		Plugins::Scenes::Settings->new;
+	}
 }
 
 sub postinitPlugin {
@@ -315,10 +326,31 @@ sub _registerBuiltins {
 	my $flow = 'Enchaînement';
 	addModule(__PACKAGE__, {
 		id => 'if', title => 'Condition', group => $flow,
-		params => [{ id => 'cond', type => 'enum', label => 'Condition', values => [
-			{ id => 'sun.down', label => 'Le soleil est couché' },
-			{ id => 'synced', label => 'La platine est synchronisée' },
-		]}],
+		branches => [
+			{ id => 'then', label => 'Si vrai', key => 'V' },
+			{ id => 'else', label => 'Sinon', key => 'S' },
+		],
+		params => [
+			{ id => 'join', type => 'enum', label => 'Combinaison', values => [
+				{ id => 'and', label => 'Toutes (ET)' },
+				{ id => 'or', label => 'Une parmi (OU)' },
+			]},
+			{ id => 'cond', type => 'enum', label => 'Condition', values => [
+				{ id => 'sun.down', label => 'Le soleil est couché' },
+				{ id => 'synced', label => 'La platine est synchronisée' },
+				{ id => 'time.range', label => 'Plage horaire' },
+				{ id => 'day', label => 'Jour de la semaine' },
+				{ id => 'play.state', label => 'État de lecture' },
+				{ id => 'power', label => 'Alimentation' },
+				{ id => 'volume', label => 'Volume' },
+				{ id => 'track.contains', label => 'Le titre en cours contient' },
+				{ id => 'source', label => 'Source' },
+				{ id => 'sync.with', label => 'Synchronisée avec' },
+				{ id => 'toggle.state', label => 'État d’une bascule' },
+				{ id => 'sub.mode', label => 'Mode du caisson' },
+				{ id => 'connected', label => 'Platine connectée' },
+			]},
+		],
 		# Branches are run by _runSteps. This keeps the module in the catalogue.
 		run => sub { my ($client, $p, $done) = @_; $done->(); },
 	});
@@ -344,17 +376,19 @@ sub _registerBuiltins {
 		run => sub {
 			my ($client, $p, $done) = @_;
 			my $text = _fill($client, $p->{text} || '', 0);
-			$text = 'Prête' if $text !~ /\S/;
-			if ($client) {
-				eval {
-					$client->showBriefly({
-						line => [ $text, $client->name || '' ],
-						jive => { type => 'popupplay', text => [ $text ] },
-					}, 5);
-				};
-			}
+			_notify($client, $text, 5);
 			$done->();
 		},
+	});
+	addModule(__PACKAGE__, {
+		id => 'toggle', title => 'Bascule A/B', group => $flow,
+		branches => [
+			{ id => 'then', label => 'État A', key => 'A' },
+			{ id => 'else', label => 'État B', key => 'B' },
+		],
+		params => [{ id => 'key', type => 'text', label => 'Nom (optionnel)' }],
+		# Branches are run by _runSteps. This keeps the module in the catalogue.
+		run => sub { my ($client, $p, $done) = @_; $done->(); },
 	});
 	my %blurb = (
 		'power.on'      => 'Allume cette platine.',
@@ -381,9 +415,10 @@ sub _registerBuiltins {
 		'transfer.to'   => 'Envoie la liste en cours, puis éteint cette platine.',
 		'transfer.from' => 'Prend la liste choisie, puis éteint cette platine.',
 		'net.call'      => 'Appelle une adresse http.',
-		'if'            => 'Joue une branche ou l’autre.',
+		'if'            => 'Joue la branche « Si vrai » ou « Sinon », selon une ou plusieurs conditions.',
 		'wait'          => 'Attend avant l’étape suivante.',
-		'notify'        => 'Affiche un texte sur la platine.',
+		'notify'        => 'Affiche un texte sur la platine et dans Material.',
+		'toggle'        => 'Joue l’état A ou l’état B, puis passe à l’autre. L’état est conservé après un redémarrage.',
 	);
 	for my $id (keys %blurb) {
 		$modules{$id}{desc} = $blurb{$id} if $modules{$id};
@@ -646,26 +681,16 @@ sub _volume {
 
 sub _nowPlaying {
 	my $client = shift;
-	my %map = ( player => ($client && $client->name) || '' );
-	return %map unless $client;
-	my $song = eval { Slim::Player::Source::playingSong($client) };
-	my $track = $song && eval { $song->currentTrack };
-	my $url = $track && eval { $track->url };
-	if ($url) {
-		require Slim::Music::Info;
-		$map{title}  = eval { Slim::Music::Info::title($url) }  || '';
-		$map{artist} = eval { Slim::Music::Info::artist($url) } || '';
-		$map{album}  = eval { Slim::Music::Info::album($url) }  || '';
-	}
-	return %map;
+	my $info = _trackInfo($client);
+	return %$info;
 }
 
 sub _fill {
 	my ($client, $text, $escape) = @_;
 	$text = '' unless defined $text;
-	return $text unless $text =~ /\{(?:player|title|artist|album)\}/;
+	return $text unless $text =~ /\{(?:player|title|artist|album|genre|playlist)\}/;
 	my %map = _nowPlaying($client);
-	$text =~ s/\{(player|title|artist|album)\}/ $escape ? uri_escape_utf8($map{$1} || '') : ($map{$1} || '') /ge;
+	$text =~ s/\{(player|title|artist|album|genre|playlist)\}/ $escape ? uri_escape_utf8($map{$1} || '') : ($map{$1} || '') /ge;
 	return $text;
 }
 
@@ -807,11 +832,11 @@ sub runScene {
 	};
 	my $steps = $scene->{steps};
 	$steps = [] unless ref $steps eq 'ARRAY';
-	_runSteps($client, $steps, 0);
+	_runSteps($client, $steps, 0, undef, $scene->{id});
 }
 
 sub _runSteps {
-	my ($client, $steps, $i, $done) = @_;
+	my ($client, $steps, $i, $done, $sceneId) = @_;
 	$steps = [] unless ref $steps eq 'ARRAY';
 	if ($i >= @$steps) {
 		$done->() if $done;
@@ -821,7 +846,7 @@ sub _runSteps {
 	my $called = 0;
 	my $next = sub {
 		return if $called++;
-		_runSteps($client, $steps, $i + 1, $done);
+		_runSteps($client, $steps, $i + 1, $done, $sceneId);
 	};
 	my $mid = $step->{module} || '';
 	# One level of branch. A pressed button still runs a branch.
@@ -830,7 +855,17 @@ sub _runSteps {
 		my $ok = eval { $yes = _condTrue($client, $step->{params} || {}); 1 };
 		$yes = 0 unless $ok;
 		my $branch = $yes ? $step->{then} : $step->{else};
-		_runSteps($client, $branch, 0, $next);
+		_runSteps($client, $branch, 0, $next, $sceneId);
+		return;
+	}
+	if ($mid eq 'toggle') {
+		my $params = $step->{params};
+		$params = {} unless ref $params eq 'HASH';
+		my $key = _toggleKey($params->{key}, $sceneId);
+		my $state = _toggleGet($key);
+		my $branch = ($state eq 'A') ? $step->{then} : $step->{else};
+		_toggleSet($key, $state eq 'A' ? 'B' : 'A');
+		_runSteps($client, $branch, 0, $next, $sceneId);
 		return;
 	}
 	my $mod = $modules{$mid};
@@ -847,22 +882,277 @@ sub _runSteps {
 	}
 }
 
-sub _condTrue {
+sub _cleanRules {
+	my $in = shift;
+	$in = [] unless ref $in eq 'ARRAY';
+	my @out;
+	for my $r (@$in) {
+		last if @out >= 12;
+		next unless ref $r eq 'HASH';
+		my $row = _cleanParams($r);
+		next unless ($row->{cond} || '') ne '';
+		$row->{not} = ($row->{not} && $row->{not} ne '0') ? '1' : '0';
+		push @out, $row;
+	}
+	return \@out;
+}
+
+sub _condClient {
+	my ($client, $p) = @_;
+	$p = {} unless ref $p eq 'HASH';
+	my $id = $p->{player} || '';
+	if ($id ne '') {
+		my $other = Slim::Player::Client::getClient($id);
+		return $other if $other;
+	}
+	return $client;
+}
+
+sub _hhmm {
+	my $raw = shift;
+	$raw = '' unless defined $raw;
+	$raw =~ s/^\s+|\s+$//g;
+	if ($raw =~ /^(\d{1,2}):(\d{2})$/) {
+		my $h = int($1);
+		my $m = int($2);
+		return undef if $h > 23 || $m > 59;
+		return $h * 60 + $m;
+	}
+	return undef;
+}
+
+sub _playMode {
+	my $client = shift;
+	return '' unless $client;
+	my $mode = eval { Slim::Player::Source::playmode($client) } || '';
+	$mode = lc($mode);
+	return 'play' if $mode eq 'play' || $mode eq 'playing';
+	return 'pause' if $mode eq 'pause' || $mode eq 'paused';
+	return 'stop';
+}
+
+sub _trackSource {
+	my $url = shift || '';
+	return 'spotify' if $url =~ /^spotify/i;
+	return 'tidal' if $url =~ /^tidal/i;
+	return 'qobuz' if $url =~ /^qobuz/i;
+	return 'deezer' if $url =~ /^deezer/i;
+	return 'youtube' if $url =~ /youtube|^ytm:|ytmusic/i;
+	return 'airplay' if $url =~ /airplay|raop|shairport/i;
+	return 'bluetooth' if $url =~ /bluetooth|^bt:|^a2dp/i;
+	return 'file' if $url =~ /^file:/i || $url =~ m{^/};
+	return 'radio' if $url =~ m{^https?:}i || $url =~ /radio/i;
+	return 'other';
+}
+
+sub _subMode {
+	my $id = shift || '';
+	return '' if $id eq '';
+	my $prefsBt = eval { preferences('plugin.bluetooth') };
+	return '' unless $prefsBt;
+	my $stored = eval { $prefsBt->get('sub_settings') } || {};
+	return '' unless ref $stored eq 'HASH';
+	my $row = $stored->{$id};
+	$row = $stored->{lc $id} unless ref $row eq 'HASH';
+	if (!ref $row) {
+		for my $k (keys %$stored) {
+			if (lc($k) eq lc($id)) {
+				$row = $stored->{$k};
+				last;
+			}
+		}
+	}
+	return '' unless ref $row eq 'HASH';
+	my $mode = $row->{mode} || '';
+	$mode = '' if ref $mode;
+	return $mode;
+}
+
+sub _evalRule {
 	my ($client, $p) = @_;
 	$p = {} unless ref $p eq 'HASH';
 	my $cond = $p->{cond} || '';
-	if ($cond eq 'synced') {
-		return ($client && $client->isSynced()) ? 1 : 0;
-	}
+	my $target = _condClient($client, $p);
+	my $yes = 0;
 	if ($cond eq 'sun.down') {
 		my $down = _sunIsDown();
 		if (!defined $down) {
 			$log->warn('scene sun position is not set');
+			$yes = 0;
+		} else {
+			$yes = $down ? 1 : 0;
+		}
+	} elsif ($cond eq 'synced') {
+		$yes = ($target && eval { $target->isSynced() }) ? 1 : 0;
+	} elsif ($cond eq 'time.range') {
+		my $from = _hhmm($p->{from});
+		my $to = _hhmm($p->{to});
+		if (defined $from && defined $to) {
+			my @t = localtime();
+			my $now = $t[2] * 60 + $t[1];
+			if ($from <= $to) {
+				$yes = ($now >= $from && $now < $to) ? 1 : 0;
+			} else {
+				# Overnight, e.g. 22:00-07:00
+				$yes = ($now >= $from || $now < $to) ? 1 : 0;
+			}
+		}
+	} elsif ($cond eq 'day') {
+		my $days = $p->{days} || '';
+		my $wday = (localtime())[6];
+		my $iso = $wday == 0 ? 7 : $wday;
+		$yes = 0;
+		for my $bit (split /,/, $days) {
+			$bit =~ s/^\s+|\s+$//g;
+			$yes = 1 if $bit eq '' . $iso;
+		}
+	} elsif ($cond eq 'play.state') {
+		my $want = $p->{state} || 'play';
+		$yes = (_playMode($target) eq $want) ? 1 : 0;
+	} elsif ($cond eq 'power') {
+		my $on = ($target && $target->power()) ? 1 : 0;
+		my $want = $p->{state} || 'on';
+		$yes = ($want eq 'off') ? ($on ? 0 : 1) : $on;
+	} elsif ($cond eq 'volume') {
+		if ($target) {
+			my $vol = eval { $target->volume() };
+			$vol = 0 unless defined $vol;
+			$vol = 0 + $vol;
+			my $th = 0 + ($p->{value} || 0);
+			my $cmp = $p->{cmp} || 'above';
+			$yes = ($cmp eq 'below') ? ($vol < $th ? 1 : 0) : ($vol > $th ? 1 : 0);
+		}
+	} elsif ($cond eq 'track.contains') {
+		my $info = _trackInfo($target);
+		my $field = $p->{field} || 'title';
+		$field = 'title' unless $field =~ /^(?:title|artist|genre|playlist)$/;
+		$yes = _contains($info->{$field}, $p->{text}) ? 1 : 0;
+	} elsif ($cond eq 'source') {
+		my $info = _trackInfo($target);
+		my $want = $p->{source} || '';
+		my $got = _trackSource($info->{url} || '');
+		$yes = ($want ne '' && $got eq $want) ? 1 : 0;
+	} elsif ($cond eq 'sync.with') {
+		my $other = Slim::Player::Client::getClient($p->{other} || '');
+		if ($target && $other && lc($target->id) ne lc($other->id)) {
+			my $ok = eval { $target->isSyncedWith($other) };
+			if (!defined $ok) {
+				my $ca = eval { $target->controller };
+				my $cb = eval { $other->controller };
+				$ok = ($ca && $cb && $ca == $cb) ? 1 : 0;
+			}
+			$yes = $ok ? 1 : 0;
+		}
+	} elsif ($cond eq 'toggle.state') {
+		my $key = _toggleKey($p->{key}, '');
+		my $want = ($p->{state} || 'A') eq 'B' ? 'B' : 'A';
+		$yes = (_toggleGet($key) eq $want) ? 1 : 0;
+	} elsif ($cond eq 'sub.mode') {
+		my $mode = _subMode($p->{device} || '');
+		my $want = $p->{mode} || '';
+		$yes = ($want ne '' && $mode eq $want) ? 1 : 0;
+	} elsif ($cond eq 'connected') {
+		$yes = ($target && eval { $target->connected() }) ? 1 : 0;
+		# A listed client without a connection flag still counts if it is present.
+		$yes = 1 if !$yes && $target;
+	}
+	if ($p->{not} && $p->{not} ne '0') {
+		$yes = $yes ? 0 : 1;
+	}
+	return $yes ? 1 : 0;
+}
+
+sub _evalRules {
+	my ($client, $p) = @_;
+	$p = {} unless ref $p eq 'HASH';
+	my $rules = $p->{rules};
+	if (ref $rules eq 'ARRAY' && @$rules) {
+		my $join = ($p->{join} || 'and') eq 'or' ? 'or' : 'and';
+		if ($join eq 'or') {
+			for my $r (@$rules) {
+				return 1 if _evalRule($client, $r);
+			}
 			return 0;
 		}
-		return $down ? 1 : 0;
+		for my $r (@$rules) {
+			return 0 unless _evalRule($client, $r);
+		}
+		return 1;
 	}
-	return 0;
+	return _evalRule($client, $p);
+}
+
+sub _condTest {
+	my $request = shift;
+	my $client = $request->client;
+	my $raw = $request->getParam('payload') || '';
+	my $p;
+	if ($raw) {
+		$p = _jsonIn($raw);
+	} else {
+		$p = {
+			cond   => $request->getParam('cond') || '',
+			join   => $request->getParam('join') || '',
+			from   => $request->getParam('from') || '',
+			to     => $request->getParam('to') || '',
+			days   => $request->getParam('days') || '',
+			state  => $request->getParam('state') || '',
+			cmp    => $request->getParam('cmp') || '',
+			value  => $request->getParam('value') || '',
+			field  => $request->getParam('field') || '',
+			text   => $request->getParam('text') || '',
+			source => $request->getParam('source') || '',
+			other  => $request->getParam('other') || '',
+			key    => $request->getParam('key') || '',
+			device => $request->getParam('device') || '',
+			mode   => $request->getParam('mode') || '',
+			player => $request->getParam('player') || '',
+			not    => $request->getParam('not') || '',
+		};
+		my $rules = $request->getParam('rules');
+		if ($rules) {
+			my $parsed = _jsonIn($rules);
+			$p->{rules} = $parsed if ref $parsed eq 'ARRAY';
+		}
+	}
+	$p = {} unless ref $p eq 'HASH';
+	my $yes = 0;
+	my $ok = eval { $yes = _evalRules($client, $p); 1 };
+	if (!$ok) {
+		$request->addResult('error', '' . $@);
+		$yes = 0;
+	}
+	$request->addResult('match', $yes ? 1 : 0);
+	$request->addResult('join', ($p->{join} || 'and') eq 'or' ? 'or' : 'and');
+	my $rules = $p->{rules};
+	$rules = [ $p ] unless ref $rules eq 'ARRAY' && @$rules;
+	my $i = 0;
+	for my $r (@$rules) {
+		next unless ref $r eq 'HASH';
+		my $one = 0;
+		eval { $one = _evalRule($client, $r); 1 };
+		$request->addResultLoop('item_loop', $i, 'cond', $r->{cond} || '');
+		$request->addResultLoop('item_loop', $i, 'not', ($r->{not} && $r->{not} ne '0') ? 1 : 0);
+		$request->addResultLoop('item_loop', $i, 'match', $one ? 1 : 0);
+		$i++;
+	}
+	$request->addResult('count', $i);
+	if ($client) {
+		my $info = _trackInfo($client);
+		$request->addResult('player', $client->name || $client->id);
+		$request->addResult('playmode', _playMode($client));
+		$request->addResult('power', $client->power() ? 1 : 0);
+		$request->addResult('volume', 0 + (eval { $client->volume() } || 0));
+		$request->addResult('source', _trackSource($info->{url} || ''));
+		$request->addResult('title', $info->{title} || '');
+		$request->addResult('synced', (eval { $client->isSynced() } ? 1 : 0));
+	}
+	$request->setStatusDone();
+}
+
+sub _condTrue {
+	my ($client, $p) = @_;
+	return _evalRules($client, $p);
 }
 
 sub _playlist {
@@ -1140,6 +1430,10 @@ sub _cleanParams {
 	for my $k (keys %$raw) {
 		next unless $k =~ /^[a-z][a-z0-9]*$/;
 		my $v = $raw->{$k};
+		if ($k eq 'rules' && ref $v eq 'ARRAY') {
+			$out{$k} = _cleanRules($v);
+			next;
+		}
 		next if ref $v;
 		$v = '' unless defined $v;
 		$v = substr($v, 0, 2000);
@@ -1176,9 +1470,10 @@ sub _cleanSteps {
 		next unless ref $step eq 'HASH';
 		my $mid = $step->{module} || '';
 		next unless $modules{$mid};
-		next if $depth && $mid eq 'if';
+		my $hasBranches = ($mid eq 'if' || $mid eq 'toggle' || ($modules{$mid} && $modules{$mid}{branches}));
+		next if $depth && $hasBranches;
 		my $row = { module => $mid, params => _cleanParams($step->{params}) };
-		if ($mid eq 'if') {
+		if ($hasBranches) {
 			$row->{then} = _cleanSteps($step->{then}, 1);
 			$row->{else} = _cleanSteps($step->{else}, 1);
 		}
@@ -1221,6 +1516,11 @@ sub _delete {
 	$prefs->set('clocks', $clocks);
 	my $triggers = [ grep { ($_->{scene} || '') ne $id } @{_triggerList()} ];
 	$prefs->set('triggers', $triggers);
+	if ($id) {
+		my $toggles = { %{_toggleHash()} };
+		delete $toggles->{$id};
+		$prefs->set('toggles', $toggles);
+	}
 	$request->setStatusDone();
 }
 
@@ -1248,6 +1548,7 @@ sub _modulesQuery {
 		$request->addResultLoop('item_loop', $i, 'group', $m->{group} || '');
 		$request->addResultLoop('item_loop', $i, 'desc', $m->{desc} || '');
 		$request->addResultLoop('item_loop', $i, 'params', _jsonOut($m->{params} || []));
+		$request->addResultLoop('item_loop', $i, 'branches', _jsonOut($m->{branches} || []));
 		$i++;
 	}
 	$request->addResult('count', $i);
@@ -1407,6 +1708,8 @@ sub _doorsQuery {
 		$request->addResultLoop('item_loop', $i, 'minute', 0);
 		$request->addResultLoop('item_loop', $i, 'scene', $t->{scene} || '');
 		$request->addResultLoop('item_loop', $i, 'player', $t->{player} || '');
+		$request->addResultLoop('item_loop', $i, 'field', $t->{field} || '');
+		$request->addResultLoop('item_loop', $i, 'text', $t->{text} || '');
 		$i++;
 	}
 	for my $c (@{_clockList()}) {
@@ -1416,6 +1719,8 @@ sub _doorsQuery {
 		$request->addResultLoop('item_loop', $i, 'minute', 0 + ($c->{minute} || 0));
 		$request->addResultLoop('item_loop', $i, 'scene', $c->{scene} || '');
 		$request->addResultLoop('item_loop', $i, 'player', $c->{player} || '');
+		$request->addResultLoop('item_loop', $i, 'field', '');
+		$request->addResultLoop('item_loop', $i, 'text', '');
 		$i++;
 	}
 	$request->addResult('count', $i);
@@ -1461,7 +1766,8 @@ sub _doorsSet {
 	}
 	my @clocks;
 	my @triggers;
-	my %event = map { $_ => 1 } qw(play stop off join leave);
+	my %event = map { $_ => 1 } qw(play stop off join leave track);
+	my %trackField = map { $_ => 1 } qw(title artist genre playlist);
 	for my $row (@$rows) {
 		next unless ref $row eq 'HASH';
 		my $scene = $row->{scene} || '';
@@ -1483,6 +1789,23 @@ sub _doorsSet {
 				scene  => $scene,
 				player => $player,
 			};
+		} elsif ($type eq 'track') {
+			next if @triggers >= 40;
+			my $field = $row->{field} || 'title';
+			$field = 'title' unless $trackField{$field};
+			my $text = $row->{text};
+			$text = '' unless defined $text;
+			$text =~ s/^\s+|\s+$//g;
+			$text =~ s/[\r\n\t]+/ /g;
+			$text = substr($text, 0, 200);
+			push @triggers, {
+				id     => $id,
+				type   => 'track',
+				scene  => $scene,
+				player => $player,
+				field  => $field,
+				text   => $text,
+			};
 		} elsif ($event{$type}) {
 			next if @triggers >= 40;
 			push @triggers, {
@@ -1497,6 +1820,290 @@ sub _doorsSet {
 	$prefs->set('triggers', \@triggers);
 	$prefs->set('sunLat', $lat);
 	$prefs->set('sunLon', $lon);
+	$request->setStatusDone();
+}
+
+sub _notify {
+	my ($client, $text, $seconds) = @_;
+	$text = '' unless defined $text;
+	$text =~ s/[\r\n]+/ — /g;
+	$text =~ s/\s+/ /g;
+	$text =~ s/^\s+|\s+$//g;
+	$text = 'Prête' if $text eq '';
+	$text = substr($text, 0, 200);
+	$seconds = 5 unless $seconds && $seconds > 0;
+	if ($client) {
+		eval {
+			$client->showBriefly({
+				line => [ $text, $client->name || '' ],
+				jive => { type => 'popupplay', text => [ $text ] },
+			}, $seconds);
+		};
+	}
+	eval {
+		my @cmd = ('material-skin', 'send-notif', 'type:info', 'msg:' . $text, 'timeout:' . $seconds);
+		push @cmd, 'client:' . $client->id if $client;
+		Slim::Control::Request::executeRequest(undef, \@cmd);
+		1;
+	};
+}
+
+sub _toggleHash {
+	my $h = $prefs->get('toggles');
+	return (ref $h eq 'HASH') ? $h : {};
+}
+
+sub _toggleKey {
+	my ($raw, $sceneId) = @_;
+	$raw = '' unless defined $raw;
+	$raw =~ s/^\s+|\s+$//g;
+	if ($raw ne '') {
+		return $raw if $raw =~ /^[A-Za-z0-9_-]{1,40}$/;
+		return 'k' . substr(md5_hex('scenes-toggle|' . $raw), 0, 12);
+	}
+	return $sceneId if $sceneId && $sceneId =~ /^[A-Za-z0-9_-]{1,40}$/;
+	return 'default';
+}
+
+sub _toggleGet {
+	my $key = shift || return 'A';
+	my $state = _toggleHash()->{$key} || 'A';
+	return $state eq 'B' ? 'B' : 'A';
+}
+
+sub _toggleSet {
+	my ($key, $state) = @_;
+	return unless $key;
+	my $h = { %{_toggleHash()} };
+	if ($state eq '') {
+		delete $h->{$key};
+	} else {
+		$h->{$key} = $state eq 'B' ? 'B' : 'A';
+	}
+	$prefs->set('toggles', $h);
+}
+
+sub _togglesQuery {
+	my $request = shift;
+	my $h = _toggleHash();
+	my $i = 0;
+	for my $key (sort keys %$h) {
+		$request->addResultLoop('item_loop', $i, 'key', $key);
+		$request->addResultLoop('item_loop', $i, 'state', _toggleGet($key));
+		$i++;
+	}
+	$request->addResult('count', $i);
+	$request->setStatusDone();
+}
+
+sub _toggleCmd {
+	my $request = shift;
+	my $key = _toggleKey($request->getParam('key') || $request->getParam('_key') || '', '');
+	my $state = $request->getParam('state') || $request->getParam('_state') || '';
+	my $flip = $request->getParam('flip') || '';
+	my $reset = $request->getParam('reset') || '';
+	if ($reset && "$reset" ne '0') {
+		$state = 'A';
+		_toggleSet($key, $state);
+	} elsif ($flip && "$flip" ne '0') {
+		$state = _toggleGet($key) eq 'A' ? 'B' : 'A';
+		_toggleSet($key, $state);
+	} elsif ($state eq 'A' || $state eq 'B') {
+		_toggleSet($key, $state);
+	} else {
+		$state = _toggleGet($key);
+	}
+	$request->addResult('key', $key);
+	$request->addResult('state', $state);
+	$request->setStatusDone();
+}
+
+sub _plain {
+	my $v = shift;
+	return '' unless defined $v;
+	return $v unless ref $v;
+	if (eval { $v->can('name') }) {
+		my $n = eval { $v->name };
+		return $n if defined $n && !ref $n;
+	}
+	if (eval { $v->can('title') }) {
+		my $n = eval { $v->title };
+		return $n if defined $n && !ref $n;
+	}
+	return '';
+}
+
+sub _trackInfo {
+	my $client = shift;
+	my %map = (
+		player   => '',
+		title    => '',
+		artist   => '',
+		album    => '',
+		genre    => '',
+		playlist => '',
+		url      => '',
+	);
+	return \%map unless $client;
+	$map{player} = $client->name || '';
+	my $song = eval { Slim::Player::Source::playingSong($client) };
+	my $track = $song && eval { $song->currentTrack };
+	$track = eval { Slim::Player::Playlist::track($client) } unless $track;
+	my $url = $track && eval { $track->url };
+	$map{url} = $url || '';
+	eval { require Slim::Music::Info; 1 };
+	if ($song) {
+		$map{title}  ||= _plain(eval { $song->pluginData('title') });
+		$map{artist} ||= _plain(eval { $song->pluginData('artist') });
+		$map{album}  ||= _plain(eval { $song->pluginData('album') });
+		$map{genre}  ||= _plain(eval { $song->pluginData('genre') });
+	}
+	$map{title}  = _plain(eval { $track->title }) || $map{title} if $track && !$map{title};
+	if ($track && !$map{artist}) {
+		$map{artist} = _plain(eval { $track->artistName }) || _plain(eval { $track->artist }) || $map{artist};
+	}
+	$map{album}  = _plain(eval { $track->album }) || $map{album} if $track && !$map{album};
+	if ($url) {
+		$map{title}  ||= eval { Slim::Music::Info::title($url) }  || '';
+		$map{artist} ||= eval { Slim::Music::Info::artist($url) } || '';
+		$map{album}  ||= eval { Slim::Music::Info::album($url) }  || '';
+		$map{genre}  ||= eval { Slim::Music::Info::genre($url) }  || '';
+	}
+	if ($map{title} && !$map{artist}) {
+		if ($map{title} =~ /^(.+?) par (.+?) de (.+)$/) {
+			$map{title} = $1;
+			$map{artist} = $2;
+			$map{album} ||= $3;
+		} elsif ($map{title} =~ /^(.+?) by (.+?) from (.+)$/i) {
+			$map{title} = $1;
+			$map{artist} = $2;
+			$map{album} ||= $3;
+		}
+	}
+	if (!$map{genre} && $track) {
+		$map{genre} = _plain(eval { $track->genre });
+		if (!$map{genre}) {
+			my $gs = eval { $track->genres };
+			if ($gs && eval { $gs->can('all') }) {
+				$map{genre} = join(', ', grep { $_ ne '' } map { _plain($_) } $gs->all);
+			}
+		}
+	}
+	if (!$map{genre} && $song) {
+		$map{genre} = eval { $song->pluginData('genre') } || '';
+		$map{genre} = '' if ref $map{genre};
+	}
+	my $cpl = eval { $client->currentPlaylist() };
+	if ($cpl) {
+		if (ref $cpl) {
+			$map{playlist} = _plain($cpl);
+			if (!$map{playlist}) {
+				my $purl = eval { $cpl->url } || '';
+				$map{playlist} = eval { Slim::Music::Info::title($purl) } || '' if $purl;
+			}
+		} else {
+			$map{playlist} = eval { Slim::Music::Info::title($cpl) } || $cpl;
+		}
+	}
+	if (!$map{playlist}) {
+		my $pname = eval { $client->currentPlaylistName() };
+		$map{playlist} = $pname if defined $pname && !ref $pname;
+	}
+	for my $k (qw(title artist album genre playlist player url)) {
+		$map{$k} = '' unless defined $map{$k} && !ref $map{$k};
+		$map{$k} =~ s/\s+/ /g;
+		$map{$k} =~ s/^\s+|\s+$//g;
+	}
+	return \%map;
+}
+
+sub _contains {
+	my ($hay, $needle) = @_;
+	return 0 unless defined $hay && defined $needle;
+	$needle =~ s/^\s+|\s+$//g;
+	return 0 if $needle eq '';
+	# lc is enough for the usual Latin letters in titles and genres.
+	return index(lc($hay), lc($needle)) >= 0 ? 1 : 0;
+}
+
+my %trackFired;
+my %trackRetry;
+
+sub _fireTrackTriggers {
+	my ($client, $retry) = @_;
+	return unless $client;
+	return if _isGroup($client);
+	my $info = _trackInfo($client);
+	if (!$retry && !$info->{title} && !$info->{artist} && ($info->{url} || $client->isPlaying())) {
+		my $token = $trackRetry{$client->id} ||= { id => $client->id };
+		Slim::Utils::Timers::killTimers($token, \&_retryTrackTriggers);
+		Slim::Utils::Timers::setTimer($token, Time::HiRes::time() + 0.6, \&_retryTrackTriggers);
+	}
+	my $identity = $info->{url} || join('|', $info->{title}, $info->{artist});
+	for my $t (@{_triggerList()}) {
+		next unless ($t->{type} || '') eq 'track';
+		my $pid = $t->{player} || '';
+		next if $pid && lc($pid) ne lc($client->id);
+		next unless $t->{scene};
+		my $field = $t->{field} || 'title';
+		$field = 'title' unless $field =~ /^(?:title|artist|genre|playlist)$/;
+		next unless _contains($info->{$field}, $t->{text});
+		my $tid = $t->{id} || $t->{scene};
+		my $stamp = $client->id . '|' . $tid;
+		if ($identity ne '' && ($trackFired{$stamp} || '') eq $identity) {
+			next;
+		}
+		$trackFired{$stamp} = $identity if $identity ne '';
+		my $scene = _sceneById($t->{scene});
+		my $name = ($scene && $scene->{name}) || 'Automatisation';
+		my $line = $info->{title} || '';
+		$line .= ' — ' . $info->{artist} if $info->{artist};
+		_notify($client, $line ne '' ? "$name — $line" : $name, 5);
+		runScene($client, $t->{scene});
+	}
+}
+
+sub _retryTrackTriggers {
+	my $token = shift;
+	return unless $token && $token->{id};
+	my $client = Slim::Player::Client::getClient($token->{id});
+	return unless $client;
+	_fireTrackTriggers($client, 1);
+}
+
+sub _nowQuery {
+	my $request = shift;
+	my $client = $request->client;
+	if (!$client) {
+		$request->setStatusBadParams();
+		return;
+	}
+	my $info = _trackInfo($client);
+	for my $k (qw(title artist album genre playlist url player)) {
+		$request->addResult($k, $info->{$k} || '');
+	}
+	$request->setStatusDone();
+}
+
+sub _trackTest {
+	my $request = shift;
+	my $client = $request->client;
+	if (!$client) {
+		$request->setStatusBadParams();
+		return;
+	}
+	my $field = $request->getParam('field') || 'title';
+	$field = 'title' unless $field =~ /^(?:title|artist|genre|playlist)$/;
+	my $text = $request->getParam('text');
+	$text = '' unless defined $text;
+	my $info = _trackInfo($client);
+	$request->addResult('field', $field);
+	$request->addResult('text', $text);
+	$request->addResult('value', $info->{$field} || '');
+	$request->addResult('match', _contains($info->{$field}, $text) ? 1 : 0);
+	for my $k (qw(title artist album genre playlist url player)) {
+		$request->addResult($k, $info->{$k} || '');
+	}
 	$request->setStatusDone();
 }
 
@@ -1557,9 +2164,10 @@ sub _playerEvent {
 	return if _isGroup($client);
 	if ($request->isCommand([['playlist'], ['newsong']])) {
 		my $id = $client->id;
-		return if $playing{$id};
+		my $wasPlaying = $playing{$id};
 		$playing{$id} = 1;
-		_fireTrigger($client, 'play');
+		_fireTrackTriggers($client);
+		_fireTrigger($client, 'play') unless $wasPlaying;
 		return;
 	}
 	if ($request->isCommand([['playlist'], ['pause']])) {

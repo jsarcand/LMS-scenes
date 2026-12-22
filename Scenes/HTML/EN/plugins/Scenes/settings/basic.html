@@ -1,0 +1,1992 @@
+[% PROCESS settings/header.html %]
+
+<style>
+#scenes-app { max-width: 52rem; margin: 0.5rem 0 1.5rem; font: 15px/1.45 ui-sans-serif, system-ui, sans-serif; color: inherit; }
+#scenes-app.sc-scheme { color-scheme: light; background: #fbfaf6; color: #1b1916; padding: 0.75rem; border-radius: 10px; }
+@media (prefers-color-scheme: dark) {
+  #scenes-app.sc-scheme { color-scheme: dark; background: #171917; color: #f3f0e8; }
+}
+html.sc-embed, html.sc-embed body { background: var(--sc-bg, transparent); color: var(--sc-fg, inherit); }
+#scenes-app * { box-sizing: border-box; }
+#scenes-app button, #scenes-app input, #scenes-app select, #scenes-app textarea { font: inherit; color: inherit; }
+#scenes-app button { background: transparent; border: 1px solid currentColor; border-radius: 6px; padding: 0.35rem 0.6rem; cursor: pointer; }
+#scenes-app button:disabled { opacity: 0.45; cursor: default; }
+#scenes-app .sc-tabs, #scenes-app .sc-actions, #scenes-app .sc-bar, #scenes-app .sc-days { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+#scenes-app .sc-tabs, #scenes-app .sc-bar { margin: 0.5rem 0; }
+#scenes-app .sc-actions { margin-top: 0.45rem; }
+#scenes-app .sc-card, #scenes-app .sc-step, #scenes-app .sc-branch { border: 1px solid currentColor; border-radius: 8px; padding: 0.65rem 0.75rem; margin: 0.55rem 0; }
+#scenes-app .sc-step-head { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+#scenes-app .sc-step-head .sc-actions { margin-top: 0; margin-left: auto; }
+#scenes-app .sc-field { display: block; margin: 0.4rem 0; }
+#scenes-app .sc-field > span { display: block; margin-bottom: 0.15rem; }
+#scenes-app input[type="text"], #scenes-app input[type="number"], #scenes-app select, #scenes-app textarea {
+  width: 100%; max-width: 100%; background: transparent; border: 1px solid currentColor; border-radius: 6px; padding: 0.4rem 0.5rem;
+}
+#scenes-app textarea { min-height: 4.5rem; }
+#scenes-app .sc-check { display: flex; gap: 0.4rem; align-items: center; margin: 0.35rem 0; }
+#scenes-app .sc-check input { width: auto; }
+#scenes-app .sc-note { margin: 0.35rem 0; opacity: 0.88; }
+#scenes-app h3, #scenes-app h4 { margin: 0.35rem 0; font-size: 1.05rem; }
+#scenes-app code { display: block; overflow-wrap: anywhere; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.86em; padding: 0.4rem 0.5rem; border: 1px solid currentColor; border-radius: 6px; }
+#scenes-app .sc-num { display: inline-block; min-width: 1.4rem; }
+@media (max-width: 700px) {
+  #scenes-app .sc-tabs, #scenes-app .sc-actions, #scenes-app .sc-bar { flex-direction: column; }
+  #scenes-app .sc-tabs button, #scenes-app .sc-actions button, #scenes-app .sc-bar button { width: 100%; }
+  #scenes-app .sc-step-head .sc-actions { margin-left: 0; width: 100%; }
+  #scenes-app .sc-branch { margin-left: 0; }
+}
+</style>
+
+<div id="sc-i18n" hidden>
+<span data-k="tabAutomations">[% "PLUGIN_SCENES_TAB_AUTOMATIONS" | string | html %]</span>
+<span data-k="tabLists">[% "PLUGIN_SCENES_TAB_LISTS" | string | html %]</span>
+<span data-k="tabTriggers">[% "PLUGIN_SCENES_TAB_TRIGGERS" | string | html %]</span>
+<span data-k="tabToggles">[% "PLUGIN_SCENES_TAB_TOGGLES" | string | html %]</span>
+<span data-k="new">[% "PLUGIN_SCENES_NEW" | string | html %]</span>
+<span data-k="edit">[% "PLUGIN_SCENES_EDIT" | string | html %]</span>
+<span data-k="rename">[% "PLUGIN_SCENES_RENAME" | string | html %]</span>
+<span data-k="duplicate">[% "PLUGIN_SCENES_DUPLICATE" | string | html %]</span>
+<span data-k="delete">[% "PLUGIN_SCENES_DELETE" | string | html %]</span>
+<span data-k="run">[% "PLUGIN_SCENES_RUN" | string | html %]</span>
+<span data-k="save">[% "PLUGIN_SCENES_SAVE" | string | html %]</span>
+<span data-k="cancel">[% "PLUGIN_SCENES_CANCEL" | string | html %]</span>
+<span data-k="back">[% "PLUGIN_SCENES_BACK" | string | html %]</span>
+<span data-k="add">[% "PLUGIN_SCENES_ADD" | string | html %]</span>
+<span data-k="remove">[% "PLUGIN_SCENES_REMOVE" | string | html %]</span>
+<span data-k="up">[% "PLUGIN_SCENES_UP" | string | html %]</span>
+<span data-k="down">[% "PLUGIN_SCENES_DOWN" | string | html %]</span>
+<span data-k="copy">[% "PLUGIN_SCENES_COPY" | string | html %]</span>
+<span data-k="copied">[% "PLUGIN_SCENES_COPIED" | string | html %]</span>
+<span data-k="name">[% "PLUGIN_SCENES_NAME" | string | html %]</span>
+<span data-k="description">[% "PLUGIN_SCENES_DESCRIPTION" | string | html %]</span>
+<span data-k="player">[% "PLUGIN_SCENES_PLAYER" | string | html %]</span>
+<span data-k="thisPlayer">[% "PLUGIN_SCENES_THIS_PLAYER" | string | html %]</span>
+<span data-k="allPlayers">[% "PLUGIN_SCENES_ALL_PLAYERS" | string | html %]</span>
+<span data-k="firstPlayer">[% "PLUGIN_SCENES_FIRST_PLAYER" | string | html %]</span>
+<span data-k="group">[% "PLUGIN_SCENES_GROUP" | string | html %]</span>
+<span data-k="steps">[% "PLUGIN_SCENES_STEPS" | string | html %]</span>
+<span data-k="addStep">[% "PLUGIN_SCENES_ADD_STEP" | string | html %]</span>
+<span data-k="noAutomations">[% "PLUGIN_SCENES_NO_AUTOMATIONS" | string | html %]</span>
+<span data-k="noPlayers">[% "PLUGIN_SCENES_NO_PLAYERS" | string | html %]</span>
+<span data-k="preset">[% "PLUGIN_SCENES_PRESET" | string | html %]</span>
+<span data-k="presetAlt">[% "PLUGIN_SCENES_PRESET_ALT" | string | html %]</span>
+<span data-k="presetHelp">[% "PLUGIN_SCENES_PRESET_HELP" | string | html %]</span>
+<span data-k="altScene">[% "PLUGIN_SCENES_ALT_SCENE" | string | html %]</span>
+<span data-k="fromHour">[% "PLUGIN_SCENES_FROM_HOUR" | string | html %]</span>
+<span data-k="saveFirst">[% "PLUGIN_SCENES_SAVE_FIRST" | string | html %]</span>
+<span data-k="needAlt">[% "PLUGIN_SCENES_NEED_ALT" | string | html %]</span>
+<span data-k="limitAutomations">[% "PLUGIN_SCENES_LIMIT_AUTOMATIONS" | string | html %]</span>
+<span data-k="limitSteps">[% "PLUGIN_SCENES_LIMIT_STEPS" | string | html %]</span>
+<span data-k="limitBranch">[% "PLUGIN_SCENES_LIMIT_BRANCH" | string | html %]</span>
+<span data-k="limitRules">[% "PLUGIN_SCENES_LIMIT_RULES" | string | html %]</span>
+<span data-k="saved">[% "PLUGIN_SCENES_SAVED" | string | html %]</span>
+<span data-k="failed">[% "PLUGIN_SCENES_FAILED" | string | html %]</span>
+<span data-k="loading">[% "PLUGIN_SCENES_LOADING" | string | html %]</span>
+<span data-k="unavailable">[% "PLUGIN_SCENES_UNAVAILABLE" | string | html %]</span>
+<span data-k="confirmDelete">[% "PLUGIN_SCENES_CONFIRM_DELETE" | string | html %]</span>
+<span data-k="confirmDeleteList">[% "PLUGIN_SCENES_CONFIRM_DELETE_LIST" | string | html %]</span>
+<span data-k="confirmDeleteTrigger">[% "PLUGIN_SCENES_CONFIRM_DELETE_TRIGGER" | string | html %]</span>
+<span data-k="discard">[% "PLUGIN_SCENES_DISCARD" | string | html %]</span>
+<span data-k="none">[% "PLUGIN_SCENES_NONE" | string | html %]</span>
+<span data-k="favorite">[% "PLUGIN_SCENES_FAVORITE" | string | html %]</span>
+<span data-k="resetMinutes">[% "PLUGIN_SCENES_RESET_MINUTES" | string | html %]</span>
+<span data-k="items">[% "PLUGIN_SCENES_ITEMS" | string | html %]</span>
+<span data-k="noLists">[% "PLUGIN_SCENES_NO_LISTS" | string | html %]</span>
+<span data-k="limitLists">[% "PLUGIN_SCENES_LIMIT_LISTS" | string | html %]</span>
+<span data-k="latitude">[% "PLUGIN_SCENES_LATITUDE" | string | html %]</span>
+<span data-k="longitude">[% "PLUGIN_SCENES_LONGITUDE" | string | html %]</span>
+<span data-k="sunHelp">[% "PLUGIN_SCENES_SUN_HELP" | string | html %]</span>
+<span data-k="when">[% "PLUGIN_SCENES_WHEN" | string | html %]</span>
+<span data-k="hour">[% "PLUGIN_SCENES_HOUR" | string | html %]</span>
+<span data-k="minute">[% "PLUGIN_SCENES_MINUTE" | string | html %]</span>
+<span data-k="field">[% "PLUGIN_SCENES_FIELD" | string | html %]</span>
+<span data-k="contains">[% "PLUGIN_SCENES_CONTAINS" | string | html %]</span>
+<span data-k="doorPlay">[% "PLUGIN_SCENES_DOOR_PLAY" | string | html %]</span>
+<span data-k="doorStop">[% "PLUGIN_SCENES_DOOR_STOP" | string | html %]</span>
+<span data-k="doorOff">[% "PLUGIN_SCENES_DOOR_OFF" | string | html %]</span>
+<span data-k="doorJoin">[% "PLUGIN_SCENES_DOOR_JOIN" | string | html %]</span>
+<span data-k="doorLeave">[% "PLUGIN_SCENES_DOOR_LEAVE" | string | html %]</span>
+<span data-k="doorTrack">[% "PLUGIN_SCENES_DOOR_TRACK" | string | html %]</span>
+<span data-k="doorTime">[% "PLUGIN_SCENES_DOOR_TIME" | string | html %]</span>
+<span data-k="noTriggers">[% "PLUGIN_SCENES_NO_TRIGGERS" | string | html %]</span>
+<span data-k="limitClocks">[% "PLUGIN_SCENES_LIMIT_CLOCKS" | string | html %]</span>
+<span data-k="limitTriggers">[% "PLUGIN_SCENES_LIMIT_TRIGGERS" | string | html %]</span>
+<span data-k="saveTriggers">[% "PLUGIN_SCENES_SAVE_TRIGGERS" | string | html %]</span>
+<span data-k="clocksCount">[% "PLUGIN_SCENES_CLOCKS_COUNT" | string | html %]</span>
+<span data-k="triggerNeedsScene">[% "PLUGIN_SCENES_TRIGGER_NEEDS_SCENE" | string | html %]</span>
+<span data-k="state">[% "PLUGIN_SCENES_STATE" | string | html %]</span>
+<span data-k="resetA">[% "PLUGIN_SCENES_RESET_A" | string | html %]</span>
+<span data-k="noToggles">[% "PLUGIN_SCENES_NO_TOGGLES" | string | html %]</span>
+<span data-k="next">[% "PLUGIN_SCENES_NEXT" | string | html %]</span>
+<span data-k="stateA">[% "PLUGIN_SCENES_STATE_A" | string | html %]</span>
+<span data-k="stateB">[% "PLUGIN_SCENES_STATE_B" | string | html %]</span>
+<span data-k="toggleHash">[% "PLUGIN_SCENES_TOGGLE_HASH" | string | html %]</span>
+<span data-k="combination">[% "PLUGIN_SCENES_COMBINATION" | string | html %]</span>
+<span data-k="condition">[% "PLUGIN_SCENES_CONDITION" | string | html %]</span>
+<span data-k="addCondition">[% "PLUGIN_SCENES_ADD_CONDITION" | string | html %]</span>
+<span data-k="not">[% "PLUGIN_SCENES_NOT" | string | html %]</span>
+<span data-k="from">[% "PLUGIN_SCENES_FROM" | string | html %]</span>
+<span data-k="to">[% "PLUGIN_SCENES_TO" | string | html %]</span>
+<span data-k="and">[% "PLUGIN_SCENES_AND" | string | html %]</span>
+<span data-k="or">[% "PLUGIN_SCENES_OR" | string | html %]</span>
+<span data-k="playing">[% "PLUGIN_SCENES_PLAYING" | string | html %]</span>
+<span data-k="paused">[% "PLUGIN_SCENES_PAUSED" | string | html %]</span>
+<span data-k="stopped">[% "PLUGIN_SCENES_STOPPED" | string | html %]</span>
+<span data-k="on">[% "PLUGIN_SCENES_ON" | string | html %]</span>
+<span data-k="off">[% "PLUGIN_SCENES_OFF" | string | html %]</span>
+<span data-k="above">[% "PLUGIN_SCENES_ABOVE" | string | html %]</span>
+<span data-k="below">[% "PLUGIN_SCENES_BELOW" | string | html %]</span>
+<span data-k="compare">[% "PLUGIN_SCENES_COMPARE" | string | html %]</span>
+<span data-k="value">[% "PLUGIN_SCENES_VALUE" | string | html %]</span>
+<span data-k="title">[% "PLUGIN_SCENES_TITLE" | string | html %]</span>
+<span data-k="artist">[% "PLUGIN_SCENES_ARTIST" | string | html %]</span>
+<span data-k="genre">[% "PLUGIN_SCENES_GENRE" | string | html %]</span>
+<span data-k="playlist">[% "PLUGIN_SCENES_PLAYLIST" | string | html %]</span>
+<span data-k="source">[% "PLUGIN_SCENES_SOURCE" | string | html %]</span>
+<span data-k="radio">[% "PLUGIN_SCENES_RADIO" | string | html %]</span>
+<span data-k="file">[% "PLUGIN_SCENES_FILE" | string | html %]</span>
+<span data-k="other">[% "PLUGIN_SCENES_OTHER" | string | html %]</span>
+<span data-k="otherPlayer">[% "PLUGIN_SCENES_OTHER_PLAYER" | string | html %]</span>
+<span data-k="toggleName">[% "PLUGIN_SCENES_TOGGLE_NAME" | string | html %]</span>
+<span data-k="subwoofer">[% "PLUGIN_SCENES_SUBWOOFER" | string | html %]</span>
+<span data-k="mode">[% "PLUGIN_SCENES_MODE" | string | html %]</span>
+<span data-k="music">[% "PLUGIN_SCENES_MUSIC" | string | html %]</span>
+<span data-k="movie">[% "PLUGIN_SCENES_MOVIE" | string | html %]</span>
+<span data-k="night">[% "PLUGIN_SCENES_NIGHT" | string | html %]</span>
+<span data-k="mo">[% "PLUGIN_SCENES_MO" | string | html %]</span>
+<span data-k="tu">[% "PLUGIN_SCENES_TU" | string | html %]</span>
+<span data-k="we">[% "PLUGIN_SCENES_WE" | string | html %]</span>
+<span data-k="th">[% "PLUGIN_SCENES_TH" | string | html %]</span>
+<span data-k="fr">[% "PLUGIN_SCENES_FR_DAY" | string | html %]</span>
+<span data-k="sa">[% "PLUGIN_SCENES_SA" | string | html %]</span>
+<span data-k="su">[% "PLUGIN_SCENES_SU" | string | html %]</span>
+<span data-k="branchEmpty">[% "PLUGIN_SCENES_BRANCH_EMPTY" | string | html %]</span>
+<span data-k="needName">[% "PLUGIN_SCENES_NEED_NAME" | string | html %]</span>
+<span data-k="runPlayer">[% "PLUGIN_SCENES_RUN_PLAYER" | string | html %]</span>
+<span data-k="ran">[% "PLUGIN_SCENES_RAN" | string | html %]</span>
+<span data-k="placeholders">[% "PLUGIN_SCENES_PLACEHOLDERS" | string | html %]</span>
+<span data-k="atLimit">[% "PLUGIN_SCENES_AT_LIMIT" | string | html %]</span>
+</div>
+<div id="sc-cfg" hidden data-rpc="[% webroot | html %]jsonrpc.js"></div>
+
+<div id="scenes-app">
+<p class="sc-intro">[% "PLUGIN_SCENES_PAGE_INTRO" | string %]</p>
+<noscript><p>[% "PLUGIN_SCENES_NEED_JS" | string %]</p></noscript>
+<p id="sc-status" role="status" aria-live="polite"></p>
+<div id="sc-main"></div>
+</div>
+
+<script>
+(function () {
+  var I18N = {};
+  var uidN = 1;
+  var state = {
+    view: 'automations',
+    scenes: [],
+    modules: [],
+    players: [],
+    favorites: [],
+    lists: [],
+    doors: [],
+    toggles: [],
+    subs: [],
+    sunLat: '',
+    sunLon: '',
+    clockCount: 0,
+    runPlayer: '',
+    edit: null,
+    listEdit: null,
+    rename: null,
+    alt: {},
+    editDirty: false,
+    listDirty: false,
+    doorsDirty: false,
+    doorsSaved: '',
+    unavailable: false,
+    busy: false
+  };
+
+  function T(k) { return Object.prototype.hasOwnProperty.call(I18N, k) ? I18N[k] : k; }
+
+  function loadI18n() {
+    var root = document.getElementById('sc-i18n');
+    if (!root) return;
+    var nodes = root.querySelectorAll('[data-k]');
+    for (var i = 0; i < nodes.length; i++) I18N[nodes[i].getAttribute('data-k')] = nodes[i].textContent || '';
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function uid() { uidN += 1; return 'st' + uidN; }
+
+  function trim(s) { return String(s == null ? '' : s).replace(/^\s+|\s+$/g, ''); }
+
+  function clampInt(v, min, max, fallback) {
+    var n = parseInt(v, 10);
+    if (isNaN(n)) n = fallback;
+    if (n < min) n = min;
+    if (n > max) n = max;
+    return n;
+  }
+
+  function setStatus(msg) {
+    var n = document.getElementById('sc-status');
+    if (n) n.textContent = msg || '';
+  }
+
+  function actNode(node) {
+    while (node && node !== document) {
+      if (node.getAttribute && node.getAttribute('data-act')) return node;
+      node = node.parentNode;
+    }
+    return null;
+  }
+
+  function findKey(key) {
+    var root = document.getElementById('scenes-app');
+    if (!root) return null;
+    var nodes = root.querySelectorAll('[data-k]');
+    for (var i = 0; i < nodes.length; i++) {
+      if (nodes[i].getAttribute('data-k') === key) return nodes[i];
+    }
+    return null;
+  }
+
+  function rpcUrl() {
+    var n = document.getElementById('sc-cfg');
+    var u = (n && n.getAttribute('data-rpc')) || '';
+    if (u.indexOf('jsonrpc.js') > 0) return u;
+    return '/jsonrpc.js';
+  }
+
+  function rpc(player, args, timeoutMs) {
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = null;
+    var opts = {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: 1, method: 'slim.request', params: [player || '', args] })
+    };
+    if (ctrl) opts.signal = ctrl.signal;
+    if (ctrl && timeoutMs) timer = setTimeout(function () { ctrl.abort(); }, timeoutMs);
+    return fetch(rpcUrl(), opts).then(function (r) {
+      if (timer) clearTimeout(timer);
+      if (!r.ok) throw new Error('http');
+      return r.json();
+    }).then(function (data) {
+      if (data && data.error) throw new Error('rpc');
+      return data || {};
+    }, function (err) {
+      if (timer) clearTimeout(timer);
+      throw err;
+    });
+  }
+
+  function rpcSoft(player, args) {
+    return rpc(player, args).then(function (data) { return data; }, function () { return null; });
+  }
+
+  function parseJson(v, fallback) {
+    if (v == null || v === '') return fallback;
+    if (typeof v === 'object') return v;
+    try { return JSON.parse(v); } catch (e) { return fallback; }
+  }
+
+  function loopOf(res) {
+    var r = res && res.result;
+    if (!r) return [];
+    var list = r.item_loop || r.loop_loop || [];
+    if (Array.isArray(list)) return list;
+    if (list && typeof list === 'object') {
+      var keys = [];
+      for (var k in list) {
+        if (Object.prototype.hasOwnProperty.call(list, k)) keys.push(k);
+      }
+      keys.sort(function (a, b) { return Number(a) - Number(b); });
+      var out = [];
+      for (var i = 0; i < keys.length; i++) out.push(list[keys[i]]);
+      return out;
+    }
+    return [];
+  }
+
+  function moduleById(id) {
+    for (var i = 0; i < state.modules.length; i++) {
+      if (state.modules[i].id === id) return state.modules[i];
+    }
+    return null;
+  }
+
+  function sceneById(id) {
+    for (var i = 0; i < state.scenes.length; i++) {
+      if (state.scenes[i].id === id) return state.scenes[i];
+    }
+    return null;
+  }
+
+  function listById(id) {
+    for (var i = 0; i < state.lists.length; i++) {
+      if (state.lists[i].id === id) return state.lists[i];
+    }
+    return null;
+  }
+
+  function favoriteName(id) {
+    for (var i = 0; i < state.favorites.length; i++) {
+      if (String(state.favorites[i].id) === String(id)) return state.favorites[i].name || id;
+    }
+    return id || T('none');
+  }
+
+  function fieldById(moduleId, fieldId) {
+    var m = moduleById(moduleId);
+    var params = (m && m.params) || [];
+    for (var i = 0; i < params.length; i++) {
+      if (params[i].id === fieldId) return params[i];
+    }
+    return null;
+  }
+
+  function isBranchModule(id) {
+    var m = moduleById(id);
+    if (m && m.branches && m.branches.length) return true;
+    return id === 'if' || id === 'toggle';
+  }
+
+  function branchDefs(id) {
+    var m = moduleById(id);
+    if (m && m.branches && m.branches.length) return m.branches;
+    if (id === 'if') return [{ id: 'then', label: 'then' }, { id: 'else', label: 'else' }];
+    if (id === 'toggle') return [{ id: 'then', label: 'A' }, { id: 'else', label: 'B' }];
+    return [];
+  }
+
+  function groupsAllowed(moduleId, fieldId) {
+    return moduleId === 'transfer.to' || moduleId === 'transfer.from' || moduleId === 'sync.with' || fieldId === 'other';
+  }
+
+  function condValues() {
+    var field = fieldById('if', 'cond');
+    if (field && field.values && field.values.length) return field.values;
+    return [];
+  }
+
+  function joinValues() {
+    var field = fieldById('if', 'join');
+    if (field && field.values && field.values.length) return field.values;
+    return [{ id: 'and', label: T('and') }, { id: 'or', label: T('or') }];
+  }
+
+  function firstCond() {
+    var values = condValues();
+    return (values[0] && values[0].id) || 'sun.down';
+  }
+
+  function playStates() {
+    return [{ id: 'play', label: T('playing') }, { id: 'pause', label: T('paused') }, { id: 'stop', label: T('stopped') }];
+  }
+  function powerStates() {
+    return [{ id: 'on', label: T('on') }, { id: 'off', label: T('off') }];
+  }
+  function cmpOptions() {
+    return [{ id: 'above', label: T('above') }, { id: 'below', label: T('below') }];
+  }
+  function trackFields() {
+    return [
+      { id: 'title', label: T('title') },
+      { id: 'artist', label: T('artist') },
+      { id: 'genre', label: T('genre') },
+      { id: 'playlist', label: T('playlist') }
+    ];
+  }
+  function sourceOptions() {
+    return [
+      { id: 'spotify', label: 'Spotify' },
+      { id: 'tidal', label: 'TIDAL' },
+      { id: 'qobuz', label: 'Qobuz' },
+      { id: 'deezer', label: 'Deezer' },
+      { id: 'youtube', label: 'YouTube' },
+      { id: 'airplay', label: 'AirPlay' },
+      { id: 'bluetooth', label: 'Bluetooth' },
+      { id: 'file', label: T('file') },
+      { id: 'radio', label: T('radio') },
+      { id: 'other', label: T('other') }
+    ];
+  }
+  function subModeOptions() {
+    return [{ id: 'music', label: T('music') }, { id: 'movie', label: T('movie') }, { id: 'night', label: T('night') }];
+  }
+  function toggleStates() {
+    return [{ id: 'A', label: T('stateA') }, { id: 'B', label: T('stateB') }];
+  }
+  function doorTypes() {
+    return [
+      { id: 'play', label: T('doorPlay') },
+      { id: 'stop', label: T('doorStop') },
+      { id: 'off', label: T('doorOff') },
+      { id: 'join', label: T('doorJoin') },
+      { id: 'leave', label: T('doorLeave') },
+      { id: 'track', label: T('doorTrack') },
+      { id: 'time', label: T('doorTime') }
+    ];
+  }
+
+  function blankRule(cond) {
+    return {
+      cond: cond || 'sun.down', not: '0', from: '22:00', to: '07:00', days: '',
+      state: 'play', cmp: 'above', value: '20', field: 'title', text: '',
+      source: 'spotify', other: '', key: '', device: '', mode: 'music', player: ''
+    };
+  }
+
+  function normalizeRule(rule) {
+    var c = rule.cond || '';
+    if (c === 'play.state' && rule.state !== 'play' && rule.state !== 'pause' && rule.state !== 'stop') rule.state = 'play';
+    if (c === 'power' && rule.state !== 'on' && rule.state !== 'off') rule.state = 'on';
+    if (c === 'toggle.state' && rule.state !== 'A' && rule.state !== 'B') rule.state = 'A';
+    if (c === 'volume' && rule.cmp !== 'above' && rule.cmp !== 'below') rule.cmp = 'above';
+    if (c === 'source' && !rule.source) rule.source = 'spotify';
+    if (c === 'track.contains' && rule.field !== 'title' && rule.field !== 'artist' && rule.field !== 'genre' && rule.field !== 'playlist') rule.field = 'title';
+    if (c === 'sub.mode' && !rule.mode) rule.mode = 'music';
+  }
+
+  function ruleNeedsPlayer(cond) {
+    return cond === 'connected' || cond === 'synced' || cond === 'play.state' || cond === 'power' || cond === 'volume' || cond === 'track.contains' || cond === 'source' || cond === 'sync.with';
+  }
+
+  function safeToggleKey(raw, sceneId) {
+    raw = trim(raw);
+    if (/^[A-Za-z0-9_-]{1,40}$/.test(raw)) return raw;
+    if (raw) return '';
+    if (sceneId && /^[A-Za-z0-9_-]{1,40}$/.test(sceneId)) return sceneId;
+    return 'default';
+  }
+
+  function toggleStateOf(key) {
+    for (var i = 0; i < state.toggles.length; i++) {
+      if (state.toggles[i].key === key) return state.toggles[i].state;
+    }
+    return 'A';
+  }
+
+  function hydrate(step) {
+    var params = {};
+    var src = step.params || {};
+    var k;
+    for (k in src) {
+      if (!Object.prototype.hasOwnProperty.call(src, k)) continue;
+      if (k === 'rules' && Array.isArray(src.rules)) {
+        params.rules = [];
+        for (var r = 0; r < src.rules.length; r++) {
+          var rule = src.rules[r] || {};
+          var copy = blankRule(rule.cond);
+          var rk;
+          for (rk in rule) {
+            if (Object.prototype.hasOwnProperty.call(rule, rk) && rule[rk] != null && typeof rule[rk] !== 'object') copy[rk] = String(rule[rk]);
+          }
+          copy.not = (rule.not && String(rule.not) !== '0') ? '1' : '0';
+          params.rules.push(copy);
+        }
+      } else if (src[k] != null && typeof src[k] !== 'object') {
+        params[k] = String(src[k]);
+      }
+    }
+    var row = { _uid: uid(), module: step.module, params: params };
+    if (isBranchModule(step.module)) {
+      var defs = branchDefs(step.module);
+      for (var b = 0; b < defs.length; b++) {
+        var id = defs[b].id;
+        var list = step[id] || [];
+        row[id] = [];
+        for (var i = 0; i < list.length; i++) row[id].push(hydrate(list[i]));
+      }
+    }
+    if (row.module === 'if') {
+      if (!row.params.join) row.params.join = 'and';
+      if (!row.params.rules || !row.params.rules.length) row.params.rules = [blankRule(row.params.cond || firstCond())];
+    }
+    return row;
+  }
+
+  function newStep(m) {
+    var params = {};
+    var fields = m.params || [];
+    for (var i = 0; i < fields.length; i++) {
+      var field = fields[i];
+      if (field.type === 'enum' && field.values && field.values.length) params[field.id] = String(field.values[0].id);
+      else if (field.type === 'number') {
+        if (field.id === 'cap') params[field.id] = '100';
+        else if (field.id === 'minutes') params[field.id] = '30';
+        else if (field.id === 'seconds') params[field.id] = '5';
+        else params[field.id] = '0';
+      } else if (field.type === 'list' && state.lists.length) params[field.id] = String(state.lists[0].id);
+      else if (field.id === 'text') params[field.id] = 'Pr\u00eate';
+      else params[field.id] = '';
+    }
+    var row = { _uid: uid(), module: m.id, params: params };
+    if (isBranchModule(m.id)) {
+      var defs = branchDefs(m.id);
+      for (var b = 0; b < defs.length; b++) row[defs[b].id] = [];
+    }
+    if (m.id === 'if') {
+      if (!row.params.join) row.params.join = 'and';
+      row.params.rules = [blankRule(row.params.cond || firstCond())];
+    }
+    return row;
+  }
+
+  function packRule(r) {
+    var o = blankRule(r && r.cond);
+    var k;
+    for (k in o) {
+      if (r && r[k] != null && typeof r[k] !== 'object') o[k] = String(r[k]).substring(0, 2000);
+    }
+    o.not = (r && r.not && String(r.not) !== '0') ? '1' : '0';
+    o.cond = String((r && r.cond) || 'sun.down');
+    return o;
+  }
+
+  function packStep(step, depth) {
+    var params = {};
+    var src = (step && step.params) || {};
+    var k;
+    for (k in src) {
+      if (!Object.prototype.hasOwnProperty.call(src, k)) continue;
+      if (!/^[a-z][a-z0-9]*$/.test(k)) continue;
+      if (k === 'rules' && Array.isArray(src.rules)) {
+        params.rules = [];
+        var n = src.rules.length > 12 ? 12 : src.rules.length;
+        for (var i = 0; i < n; i++) params.rules.push(packRule(src.rules[i]));
+        continue;
+      }
+      if (src[k] == null || typeof src[k] === 'object') continue;
+      params[k] = String(src[k]).substring(0, 2000);
+    }
+    if (step.module === 'if') {
+      params.join = params.join === 'or' ? 'or' : 'and';
+      if (params.rules && params.rules[0]) params.cond = params.rules[0].cond || params.cond || 'sun.down';
+    }
+    var out = { module: step.module, params: params };
+    if (!depth && isBranchModule(step.module)) {
+      var defs = branchDefs(step.module);
+      for (var b = 0; b < defs.length; b++) {
+        var list = step[defs[b].id] || [];
+        var packed = [];
+        var max = list.length > 12 ? 12 : list.length;
+        for (var s = 0; s < max; s++) packed.push(packStep(list[s], 1));
+        out[defs[b].id] = packed;
+      }
+    }
+    return out;
+  }
+
+  function overLimit(steps, depth) {
+    steps = steps || [];
+    if (steps.length > (depth ? 12 : 20)) return depth ? 'branch' : 'steps';
+    if (depth) return '';
+    for (var i = 0; i < steps.length; i++) {
+      var defs = branchDefs(steps[i].module);
+      for (var b = 0; b < defs.length; b++) {
+        var hit = overLimit(steps[i][defs[b].id] || [], 1);
+        if (hit) return hit;
+      }
+    }
+    return '';
+  }
+
+  function rulesTooMany(steps) {
+    steps = steps || [];
+    for (var i = 0; i < steps.length; i++) {
+      var rules = steps[i].params && steps[i].params.rules;
+      if (rules && rules.length > 12) return true;
+      var defs = branchDefs(steps[i].module);
+      for (var b = 0; b < defs.length; b++) {
+        if (rulesTooMany(steps[i][defs[b].id] || [])) return true;
+      }
+    }
+    return false;
+  }
+
+  function locate(path) {
+    if (!state.edit || !path || path === 'top') return null;
+    var parts = path.split('.');
+    var list = state.edit.steps;
+    var index = 0;
+    var step = null;
+    for (var i = 0; i < parts.length;) {
+      index = parseInt(parts[i], 10);
+      if (isNaN(index) || !list || index < 0 || index >= list.length) return null;
+      step = list[index];
+      if (i === parts.length - 1) return { list: list, index: index, step: step };
+      var branch = parts[i + 1];
+      if (!branch || !step) return null;
+      if (!step[branch]) step[branch] = [];
+      list = step[branch];
+      i += 2;
+    }
+    return null;
+  }
+
+  function listAt(path) {
+    if (!state.edit) return null;
+    if (path === 'top') return state.edit.steps;
+    var parts = path.split('.');
+    var branch = parts.pop();
+    var loc = locate(parts.join('.'));
+    if (!loc || !loc.step) return null;
+    if (!Array.isArray(loc.step[branch])) loc.step[branch] = [];
+    return loc.step[branch];
+  }
+
+  function parseScene(row) {
+    var scene = { id: row.id || '', name: row.name || '', desc: '', steps: [] };
+    var payload = parseJson(row.payload, null);
+    if (payload && typeof payload === 'object') {
+      scene.id = payload.id || scene.id;
+      scene.name = payload.name || scene.name;
+      scene.desc = payload.desc || '';
+      scene.steps = Array.isArray(payload.steps) ? payload.steps : [];
+    }
+    return scene;
+  }
+
+  function parseModule(row) {
+    var params = parseJson(row.params, []);
+    var branches = parseJson(row.branches, []);
+    return {
+      id: row.id,
+      title: row.title || row.id,
+      group: row.group || '',
+      desc: row.desc || '',
+      params: Array.isArray(params) ? params : [],
+      branches: Array.isArray(branches) ? branches : []
+    };
+  }
+
+  function parseList(row) {
+    var list = { id: row.id || '', name: row.name || '', reset: parseInt(row.reset, 10) || 0, items: [] };
+    var payload = parseJson(row.payload, null);
+    if (payload && typeof payload === 'object') {
+      list.id = payload.id || list.id;
+      list.name = payload.name || list.name;
+      list.reset = parseInt(payload.reset, 10) || 0;
+      var items = Array.isArray(payload.items) ? payload.items : [];
+      list.items = [];
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i];
+        var id = (it && typeof it === 'object') ? (it.id || '') : it;
+        if (id != null && String(id) !== '') list.items.push(String(id));
+      }
+    }
+    return list;
+  }
+
+  function parseToggles(res) {
+    var rows = loopOf(res);
+    var out = [];
+    for (var i = 0; i < rows.length; i++) {
+      if (!rows[i] || !rows[i].key) continue;
+      out.push({ key: String(rows[i].key), state: rows[i].state === 'B' ? 'B' : 'A' });
+    }
+    return out;
+  }
+
+  function doorRow(row) {
+    return {
+      id: row.id || '',
+      type: row.type || 'time',
+      hour: parseInt(row.hour, 10) || 0,
+      minute: parseInt(row.minute, 10) || 0,
+      scene: row.scene || '',
+      player: row.player || '',
+      field: row.field || 'title',
+      text: row.text || ''
+    };
+  }
+
+  function loadDoors(doorsRes, clocksRes) {
+    var clocks = loopOf(clocksRes);
+    state.clockCount = clocks.length;
+    var result = doorsRes && doorsRes.result;
+    var usable = result && (result.item_loop || result.loop_loop || result.count === 0 || result.count === '0' || result.lat != null || result.lon != null);
+    if (usable) {
+      var rows = loopOf(doorsRes);
+      state.doors = [];
+      for (var i = 0; i < rows.length; i++) state.doors.push(doorRow(rows[i]));
+      state.sunLat = result.lat != null ? String(result.lat) : '';
+      state.sunLon = result.lon != null ? String(result.lon) : '';
+      return;
+    }
+    state.doors = [];
+    for (var c = 0; c < clocks.length; c++) {
+      var row = doorRow(clocks[c]);
+      row.type = 'time';
+      state.doors.push(row);
+    }
+  }
+
+  function snapshotDoors() {
+    state.doorsSaved = JSON.stringify({ doors: state.doors, lat: state.sunLat, lon: state.sunLon });
+    state.doorsDirty = false;
+  }
+
+  function restoreDoors() {
+    if (!state.doorsSaved) return;
+    try {
+      var saved = JSON.parse(state.doorsSaved);
+      state.doors = saved.doors || [];
+      state.sunLat = saved.lat || '';
+      state.sunLon = saved.lon || '';
+    } catch (e) {}
+    state.doorsDirty = false;
+  }
+
+  function ensureRunPlayer() {
+    var known = false;
+    for (var i = 0; i < state.players.length; i++) {
+      if (state.players[i].id === state.runPlayer) known = true;
+    }
+    if (known) return;
+    var pick = '';
+    for (var p = 0; p < state.players.length; p++) {
+      if (!state.players[p].group) { pick = state.players[p].id; break; }
+    }
+    if (!pick && state.players.length) pick = state.players[0].id;
+    state.runPlayer = pick || '';
+  }
+
+  function applyData(all) {
+    var scenes = loopOf(all[0]);
+    state.scenes = [];
+    for (var i = 0; i < scenes.length; i++) state.scenes.push(parseScene(scenes[i]));
+    var modules = loopOf(all[1]);
+    state.modules = [];
+    for (var m = 0; m < modules.length; m++) {
+      var mod = parseModule(modules[m]);
+      if (mod.id) state.modules.push(mod);
+    }
+    var players = loopOf(all[2]);
+    state.players = [];
+    for (var p = 0; p < players.length; p++) {
+      var g = players[p].group;
+      if (!players[p].id) continue;
+      state.players.push({
+        id: players[p].id,
+        name: players[p].name || players[p].id,
+        group: g === 1 || g === '1' || g === true
+      });
+    }
+    var favs = loopOf(all[3]);
+    state.favorites = [];
+    for (var f = 0; f < favs.length; f++) {
+      if (!favs[f].id) continue;
+      state.favorites.push({ id: favs[f].id, name: favs[f].name || favs[f].id });
+    }
+    var lists = loopOf(all[6]);
+    state.lists = [];
+    for (var L = 0; L < lists.length; L++) state.lists.push(parseList(lists[L]));
+    state.toggles = parseToggles(all[7]);
+    if (!state.doorsDirty) {
+      loadDoors(all[4], all[5]);
+      snapshotDoors();
+    }
+    ensureRunPlayer();
+  }
+
+  function refresh() {
+    setStatus(T('loading'));
+    return Promise.all([
+      rpcSoft('', ['scenes', 'items', 0, 100]),
+      rpcSoft('', ['scenes', 'modules', 0, 200]),
+      rpcSoft('', ['scenes', 'players', 0, 200]),
+      rpcSoft('', ['scenes', 'favorites', 0, 500]),
+      rpcSoft('', ['scenes', 'doors']),
+      rpcSoft('', ['scenes', 'clocks']),
+      rpcSoft('', ['scenes', 'lists', 0, 100]),
+      rpcSoft('', ['scenes', 'toggles', 0, 200])
+    ]).then(function (all) {
+      if (!all[0]) {
+        state.unavailable = true;
+        setStatus(T('unavailable'));
+        render();
+        return;
+      }
+      state.unavailable = false;
+      applyData(all);
+      setStatus('');
+      render();
+    }, function () {
+      state.unavailable = true;
+      setStatus(T('unavailable'));
+      render();
+    });
+  }
+
+  function loadSubs() {
+    rpc('', ['bluetooth', 'page', 'noscan:1'], 3000).then(function (data) {
+      var page = parseJson(data && data.result && data.result.page, null);
+      var cards = (page && page.cards) || [];
+      var subs = [];
+      for (var i = 0; i < cards.length; i++) {
+        var card = cards[i];
+        if (card && card.role === 'subwoofer' && card.id) subs.push({ id: String(card.id), name: card.name || String(card.id) });
+      }
+      state.subs = subs;
+      if (state.view === 'edit' && !state.editDirty) render();
+    }, function () {});
+  }
+
+  function dirtyOf() {
+    if (state.view === 'edit') return !!state.editDirty;
+    if (state.view === 'listedit') return !!state.listDirty;
+    if (state.view === 'triggers') return !!state.doorsDirty;
+    return false;
+  }
+
+  function abandon() {
+    if (dirtyOf() && !window.confirm(T('discard'))) return false;
+    if (state.doorsDirty) restoreDoors();
+    state.edit = null;
+    state.listEdit = null;
+    state.rename = null;
+    state.editDirty = false;
+    state.listDirty = false;
+    state.doorsDirty = false;
+    return true;
+  }
+
+  function tabFor(view) {
+    if (view === 'edit') return 'automations';
+    if (view === 'listedit') return 'lists';
+    return view;
+  }
+
+  function ensureAlt(id) {
+    if (!state.alt[id]) {
+      var other = '';
+      for (var i = 0; i < state.scenes.length; i++) {
+        if (state.scenes[i].id && state.scenes[i].id !== id) { other = state.scenes[i].id; break; }
+      }
+      state.alt[id] = { alt: other, hour: 18 };
+    }
+    return state.alt[id];
+  }
+
+  function altUrl(id) {
+    var a = ensureAlt(id);
+    return 'scene://' + id + '?alt=' + (a.alt || '') + '&from=' + clampInt(a.hour, 0, 23, 18);
+  }
+
+  function copyText(text) {
+    if (!text) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { setStatus(T('copied')); }, function () { fallbackCopy(text); });
+      return;
+    }
+    fallbackCopy(text);
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      setStatus(T('copied'));
+    } catch (e) {
+      setStatus(T('failed'));
+    }
+    document.body.removeChild(ta);
+  }
+
+  function codeText(attr, value) {
+    var nodes = document.querySelectorAll('[' + attr + ']');
+    for (var i = 0; i < nodes.length; i++) {
+      if (nodes[i].getAttribute(attr) === value && nodes[i].tagName === 'CODE') return nodes[i].textContent || '';
+    }
+    return '';
+  }
+
+  function refreshAlt(id) {
+    var text = altUrl(id);
+    var nodes = document.querySelectorAll('[data-alt-for]');
+    for (var i = 0; i < nodes.length; i++) {
+      if (nodes[i].getAttribute('data-alt-for') === id && nodes[i].tagName === 'CODE') nodes[i].textContent = text;
+    }
+  }
+
+  function selectHtml(attrs, options, value) {
+    var html = '<select' + attrs + '>';
+    var current = value == null ? '' : String(value);
+    var found = false;
+    for (var i = 0; i < options.length; i++) {
+      var id = options[i].id == null ? '' : String(options[i].id);
+      var sel = id === current;
+      if (sel) found = true;
+      var label = options[i].label == null ? id : options[i].label;
+      html += '<option value="' + esc(id) + '"' + (sel ? ' selected' : '') + '>' + esc(label) + '</option>';
+    }
+    if (!found && current !== '') html += '<option value="' + esc(current) + '" selected>' + esc(current) + '</option>';
+    if (!options.length && current === '') html += '<option value="">' + esc(T('none')) + '</option>';
+    html += '</select>';
+    return html;
+  }
+
+  function playerSelect(attrs, value, groups, emptyLabel) {
+    var options = [];
+    if (emptyLabel != null) options.push({ id: '', label: emptyLabel });
+    for (var i = 0; i < state.players.length; i++) {
+      var p = state.players[i];
+      if (p.group && !groups) continue;
+      var label = p.name || p.id;
+      if (p.group) label += ' (' + T('group') + ')';
+      options.push({ id: p.id, label: label });
+    }
+    return selectHtml(attrs, options, value == null ? '' : value);
+  }
+
+  function textInput(attrs, value, extra) {
+    return '<input type="text" autocomplete="off" spellcheck="false"' + attrs + ' value="' + esc(value == null ? '' : value) + '"' + (extra || '') + '>';
+  }
+
+  function numInput(attrs, value, min, max) {
+    var html = '<input type="number"' + attrs + ' value="' + esc(value == null ? '' : value) + '"';
+    if (min != null) html += ' min="' + esc(min) + '"';
+    if (max != null) html += ' max="' + esc(max) + '"';
+    return html + '>';
+  }
+
+  function labeled(label, inner) {
+    return '<label class="sc-field"><span>' + esc(label) + '</span>' + inner + '</label>';
+  }
+
+  function fieldAttrs(bind, path, field, ri, index) {
+    var html = ' data-bind="' + bind + '"';
+    if (path != null) html += ' data-path="' + esc(path) + '"';
+    if (field) html += ' data-field="' + esc(field) + '"';
+    if (ri != null) html += ' data-ri="' + String(ri) + '"';
+    if (index != null) html += ' data-index="' + String(index) + '"';
+    return html;
+  }
+
+  function choiceControl(field, attrs, value) {
+    var options = [];
+    if (field.type === 'favorite') {
+      for (var i = 0; i < state.favorites.length; i++) options.push({ id: state.favorites[i].id, label: state.favorites[i].name });
+    } else if (field.type === 'list') {
+      for (var L = 0; L < state.lists.length; L++) options.push({ id: state.lists[L].id, label: state.lists[L].name || state.lists[L].id });
+    } else if (field.type === 'sub') {
+      for (var s = 0; s < state.subs.length; s++) options.push({ id: state.subs[s].id, label: state.subs[s].name || state.subs[s].id });
+      if (!options.length) return textInput(attrs, value, ' maxlength="80"');
+    } else {
+      options = field.values || [];
+    }
+    return selectHtml(attrs, options, value);
+  }
+
+  function renderParam(moduleId, field, params, path) {
+    var value = params && params[field.id] != null ? params[field.id] : '';
+    var attrs = fieldAttrs('param', path, field.id, null, null);
+    var inner;
+    if (field.type === 'player') inner = playerSelect(attrs, value, groupsAllowed(moduleId, field.id), null);
+    else if (field.type === 'number') inner = numInput(attrs, value, field.min, field.max);
+    else if (field.type === 'enum' || field.type === 'favorite' || field.type === 'list' || field.type === 'sub') inner = choiceControl(field, attrs, value);
+    else if (field.id === 'body') inner = '<textarea rows="3" autocomplete="off" spellcheck="false" maxlength="2000"' + attrs + '>' + esc(value) + '</textarea>';
+    else inner = textInput(attrs, value, ' maxlength="2000"');
+    return labeled(field.label || field.id, inner);
+  }
+
+  function renderDays(path, ri, days) {
+    var set = {};
+    var parts = String(days || '').split(',');
+    for (var i = 0; i < parts.length; i++) if (parts[i]) set[parts[i]] = 1;
+    var names = [['1', 'mo'], ['2', 'tu'], ['3', 'we'], ['4', 'th'], ['5', 'fr'], ['6', 'sa'], ['7', 'su']];
+    var html = '<div class="sc-days">';
+    for (var d = 0; d < names.length; d++) {
+      var on = !!set[names[d][0]];
+      html += '<button type="button" data-act="day" data-path="' + esc(path) + '" data-ri="' + ri + '" data-day="' + names[d][0] + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(T(names[d][1])) + '</button>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function subDeviceControl(path, ri, value) {
+    var attrs = fieldAttrs('rule', path, 'device', ri, null);
+    if (!state.subs.length) return textInput(attrs, value, ' maxlength="80"');
+    var options = [];
+    for (var i = 0; i < state.subs.length; i++) options.push({ id: state.subs[i].id, label: state.subs[i].name || state.subs[i].id });
+    return selectHtml(attrs, options, value);
+  }
+
+  function ruleExtras(path, rule, ri) {
+    var c = rule.cond || '';
+    var html = '';
+    if (c === 'time.range') {
+      html += labeled(T('from'), textInput(fieldAttrs('rule', path, 'from', ri, null), rule.from || '', ' placeholder="22:00" maxlength="5"'));
+      html += labeled(T('to'), textInput(fieldAttrs('rule', path, 'to', ri, null), rule.to || '', ' placeholder="07:00" maxlength="5"'));
+    } else if (c === 'day') {
+      html += renderDays(path, ri, rule.days);
+    } else if (c === 'play.state') {
+      html += labeled(T('state'), selectHtml(fieldAttrs('rule', path, 'state', ri, null), playStates(), rule.state || 'play'));
+    } else if (c === 'power') {
+      html += labeled(T('state'), selectHtml(fieldAttrs('rule', path, 'state', ri, null), powerStates(), rule.state || 'on'));
+    } else if (c === 'volume') {
+      html += labeled(T('compare'), selectHtml(fieldAttrs('rule', path, 'cmp', ri, null), cmpOptions(), rule.cmp || 'above'));
+      html += labeled(T('value'), numInput(fieldAttrs('rule', path, 'value', ri, null), rule.value, 0, 100));
+    } else if (c === 'track.contains') {
+      html += labeled(T('field'), selectHtml(fieldAttrs('rule', path, 'field', ri, null), trackFields(), rule.field || 'title'));
+      html += labeled(T('contains'), textInput(fieldAttrs('rule', path, 'text', ri, null), rule.text || '', ' maxlength="200"'));
+    } else if (c === 'source') {
+      html += labeled(T('source'), selectHtml(fieldAttrs('rule', path, 'source', ri, null), sourceOptions(), rule.source || 'spotify'));
+    } else if (c === 'sync.with') {
+      html += labeled(T('otherPlayer'), playerSelect(fieldAttrs('rule', path, 'other', ri, null), rule.other || '', true, T('none')));
+    } else if (c === 'toggle.state') {
+      html += labeled(T('toggleName'), textInput(fieldAttrs('rule', path, 'key', ri, null), rule.key || '', ' maxlength="40"'));
+      html += labeled(T('state'), selectHtml(fieldAttrs('rule', path, 'state', ri, null), toggleStates(), rule.state === 'B' ? 'B' : 'A'));
+    } else if (c === 'sub.mode') {
+      html += labeled(T('subwoofer'), subDeviceControl(path, ri, rule.device || ''));
+      html += labeled(T('mode'), selectHtml(fieldAttrs('rule', path, 'mode', ri, null), subModeOptions(), rule.mode || 'music'));
+    }
+    if (ruleNeedsPlayer(c)) {
+      html += labeled(T('player'), playerSelect(fieldAttrs('rule', path, 'player', ri, null), rule.player || '', false, T('thisPlayer')));
+    }
+    return html;
+  }
+
+  function renderRule(path, rule, ri) {
+    var html = '<div class="sc-rule">';
+    html += labeled(T('condition') + ' ' + (ri + 1), selectHtml(fieldAttrs('rule', path, 'cond', ri, null), condValues(), rule.cond));
+    html += ruleExtras(path, rule, ri);
+    html += '<label class="sc-check"><input type="checkbox" data-bind="rule" data-path="' + esc(path) + '" data-ri="' + ri + '" data-field="not"' + (rule.not === '1' ? ' checked' : '') + '> ' + esc(T('not')) + '</label>';
+    html += '<button type="button" data-act="remove-rule" data-path="' + esc(path) + '" data-ri="' + ri + '">' + esc(T('remove')) + '</button>';
+    html += '</div>';
+    return html;
+  }
+
+  function renderRules(step, path) {
+    if (!step.params) step.params = {};
+    if (!step.params.rules || !step.params.rules.length) step.params.rules = [blankRule(step.params.cond || firstCond())];
+    var rules = step.params.rules;
+    var html = '<div class="sc-rules">';
+    html += labeled(T('combination'), selectHtml(fieldAttrs('param', path, 'join', null, null), joinValues(), step.params.join || 'and'));
+    for (var i = 0; i < rules.length; i++) html += renderRule(path, rules[i], i);
+    if (rules.length >= 12) html += '<p class="sc-note">' + esc(T('limitRules')) + '</p>';
+    else html += '<div class="sc-bar"><button type="button" data-act="add-rule" data-path="' + esc(path) + '">' + esc(T('addCondition')) + '</button></div>';
+    html += '</div>';
+    return html;
+  }
+
+  function renderToggleBadge(step) {
+    var raw = step.params && step.params.key;
+    var key = safeToggleKey(raw, state.edit && state.edit.id);
+    if (!key) return '<p class="sc-note">' + esc(T('toggleHash')) + '</p>';
+    var st = toggleStateOf(key);
+    var html = '<p>' + esc(T('next')) + ': ' + esc(st === 'B' ? T('stateB') : T('stateA')) + '</p>';
+    html += '<button type="button" data-act="reset-toggle" data-toggle-key="' + esc(key) + '">' + esc(T('resetA')) + '</button>';
+    return html;
+  }
+
+  function addGroups(depth) {
+    var order = ['Encha\u00eenement', 'Lecture', 'Platine', 'Synchroniser', 'Transf\u00e9rer', 'Caisson', 'Autres'];
+    var buckets = {};
+    for (var i = 0; i < state.modules.length; i++) {
+      var m = state.modules[i];
+      if (depth && isBranchModule(m.id)) continue;
+      var g = m.group || 'Autres';
+      if (!buckets[g]) buckets[g] = [];
+      buckets[g].push(m);
+    }
+    var keys = [];
+    for (var o = 0; o < order.length; o++) if (buckets[order[o]] && buckets[order[o]].length) keys.push(order[o]);
+    for (var name in buckets) {
+      if (Object.prototype.hasOwnProperty.call(buckets, name) && keys.indexOf(name) < 0) keys.push(name);
+    }
+    var out = [];
+    for (var k = 0; k < keys.length; k++) out.push({ name: keys[k], items: buckets[keys[k]] });
+    return out;
+  }
+
+  function renderAdd(path, depth) {
+    var list = listAt(path) || [];
+    var max = depth ? 12 : 20;
+    var full = list.length >= max;
+    var html = '<div class="sc-add">';
+    if (full) html += '<p class="sc-note">' + esc(depth ? T('limitBranch') : T('limitSteps')) + '</p>';
+    var select = '<select data-k="addsel-' + esc(path) + '"' + (full ? ' disabled' : '') + '>';
+    var groups = addGroups(depth);
+    for (var g = 0; g < groups.length; g++) {
+      select += '<optgroup label="' + esc(groups[g].name) + '">';
+      for (var i = 0; i < groups[g].items.length; i++) {
+        var m = groups[g].items[i];
+        select += '<option value="' + esc(m.id) + '">' + esc(m.title || m.id) + '</option>';
+      }
+      select += '</optgroup>';
+    }
+    select += '</select>';
+    html += labeled(T('addStep'), select);
+    html += '<div class="sc-bar"><button type="button" data-act="add-step" data-path="' + esc(path) + '"' + (full ? ' disabled' : '') + '>' + esc(T('add')) + '</button></div>';
+    html += '</div>';
+    return html;
+  }
+
+  function renderStep(step, path, index, count, depth) {
+    var m = moduleById(step.module);
+    var title = m ? (m.title || step.module) : (step.module || '');
+    var html = '<article class="sc-step">';
+    html += '<div class="sc-step-head"><span class="sc-num">' + (index + 1) + '</span><strong>' + esc(title) + '</strong>';
+    html += '<div class="sc-actions">';
+    html += '<button type="button" data-act="up" data-path="' + esc(path) + '"' + (index === 0 ? ' disabled' : '') + '>' + esc(T('up')) + '</button>';
+    html += '<button type="button" data-act="down" data-path="' + esc(path) + '"' + (index >= count - 1 ? ' disabled' : '') + '>' + esc(T('down')) + '</button>';
+    html += '<button type="button" data-act="remove-step" data-path="' + esc(path) + '">' + esc(T('remove')) + '</button>';
+    html += '</div></div>';
+    if (m && m.desc) html += '<p class="sc-note">' + esc(m.desc) + '</p>';
+    if (step.module === 'toggle') html += renderToggleBadge(step);
+    if (step.module === 'if') html += renderRules(step, path);
+    else {
+      var params = (m && m.params) || [];
+      for (var i = 0; i < params.length; i++) html += renderParam(step.module, params[i], step.params, path);
+      if (step.module === 'notify' || step.module === 'net.call') html += '<p class="sc-note">' + esc(T('placeholders')) + '</p>';
+    }
+    if (!depth && isBranchModule(step.module)) {
+      var defs = branchDefs(step.module);
+      for (var b = 0; b < defs.length; b++) {
+        var bpath = path + '.' + defs[b].id;
+        var blist = step[defs[b].id] || [];
+        html += '<div class="sc-branch"><h4>' + esc(defs[b].label || defs[b].id) + '</h4>';
+        if (!blist.length) html += '<p class="sc-note">' + esc(T('branchEmpty')) + '</p>';
+        html += renderSteps(blist, bpath, 1);
+        html += renderAdd(bpath, 1);
+        html += '</div>';
+      }
+    }
+    html += '</article>';
+    return html;
+  }
+
+  function renderSteps(list, listPath, depth) {
+    var html = '';
+    list = list || [];
+    for (var i = 0; i < list.length; i++) {
+      var path = listPath === 'top' ? String(i) : (listPath + '.' + i);
+      html += renderStep(list[i], path, i, list.length, depth);
+    }
+    return html;
+  }
+
+  function stepLine(scene) {
+    var parts = [];
+    var steps = scene.steps || [];
+    for (var i = 0; i < steps.length; i++) {
+      var m = moduleById(steps[i].module);
+      parts.push(m ? (m.title || steps[i].module) : (steps[i].module || ''));
+    }
+    return parts.join(' \u00b7 ');
+  }
+
+  function renderRunPlayer() {
+    return labeled(T('runPlayer'), playerSelect(' data-bind="run-player"', state.runPlayer, true, null));
+  }
+
+  function renderPreset(id) {
+    if (!id) return '<p class="sc-note">' + esc(T('saveFirst')) + '</p>';
+    var alt = ensureAlt(id);
+    var html = '<div class="sc-preset">';
+    html += '<p class="sc-note">' + esc(T('presetHelp')) + '</p>';
+    html += labeled(T('preset'), '<code data-url-for="' + esc(id) + '">scene://' + esc(id) + '</code>');
+    html += '<div class="sc-bar"><button type="button" data-act="copy" data-url-for="' + esc(id) + '">' + esc(T('copy')) + '</button></div>';
+    html += '<p><strong>' + esc(T('presetAlt')) + '</strong></p>';
+    var others = [];
+    for (var i = 0; i < state.scenes.length; i++) {
+      if (state.scenes[i].id && state.scenes[i].id !== id) others.push({ id: state.scenes[i].id, label: state.scenes[i].name || state.scenes[i].id });
+    }
+    html += labeled(T('altScene'), selectHtml(' data-bind="alt-scene" data-scene="' + esc(id) + '"', others, alt.alt));
+    html += labeled(T('fromHour'), numInput(' data-bind="alt-hour" data-scene="' + esc(id) + '"', alt.hour, 0, 23));
+    html += '<code data-alt-for="' + esc(id) + '">' + esc(altUrl(id)) + '</code>';
+    html += '<div class="sc-bar"><button type="button" data-act="copy-alt" data-alt-for="' + esc(id) + '">' + esc(T('copy')) + '</button></div>';
+    html += '</div>';
+    return html;
+  }
+
+  function renderSceneCard(scene) {
+    var html = '<article class="sc-card">';
+    if (state.rename && state.rename.id === scene.id) {
+      html += labeled(T('name'), textInput(' data-bind="rename" maxlength="80"', state.rename.name, ''));
+      html += '<div class="sc-actions">';
+      html += '<button type="button" data-act="rename-save">' + esc(T('save')) + '</button>';
+      html += '<button type="button" data-act="rename-cancel">' + esc(T('cancel')) + '</button>';
+      html += '</div>';
+    } else {
+      html += '<h3>' + esc(scene.name || scene.id) + '</h3>';
+      if (scene.desc) html += '<p>' + esc(scene.desc) + '</p>';
+      var line = stepLine(scene);
+      if (line) html += '<p class="sc-note">' + esc(line) + '</p>';
+      html += renderPreset(scene.id);
+      html += '<div class="sc-actions">';
+      html += '<button type="button" data-act="edit-scene" data-id="' + esc(scene.id) + '">' + esc(T('edit')) + '</button>';
+      html += '<button type="button" data-act="rename-scene" data-id="' + esc(scene.id) + '">' + esc(T('rename')) + '</button>';
+      html += '<button type="button" data-act="duplicate-scene" data-id="' + esc(scene.id) + '">' + esc(T('duplicate')) + '</button>';
+      html += '<button type="button" data-act="run-scene" data-id="' + esc(scene.id) + '">' + esc(T('run')) + '</button>';
+      html += '<button type="button" data-act="delete-scene" data-id="' + esc(scene.id) + '">' + esc(T('delete')) + '</button>';
+      html += '</div>';
+    }
+    html += '</article>';
+    return html;
+  }
+
+  function renderAutomationList() {
+    var html = '<p class="sc-note">' + esc(T('limitAutomations')) + '</p>';
+    html += renderRunPlayer();
+    if (!state.players.length) html += '<p class="sc-note">' + esc(T('noPlayers')) + '</p>';
+    var full = state.scenes.length >= 50;
+    html += '<div class="sc-bar"><button type="button" data-act="new-scene"' + (full ? ' disabled' : '') + '>' + esc(T('new')) + '</button></div>';
+    if (!state.scenes.length) return html + '<p>' + esc(T('noAutomations')) + '</p>';
+    for (var i = 0; i < state.scenes.length; i++) html += renderSceneCard(state.scenes[i]);
+    return html;
+  }
+
+  function renderEditor() {
+    var edit = state.edit;
+    if (!edit) return '';
+    var html = '<div class="sc-bar">';
+    html += '<button type="button" data-act="back">' + esc(T('back')) + '</button>';
+    html += '<button type="button" data-act="save-scene">' + esc(T('save')) + '</button>';
+    html += '<button type="button" data-act="run-edit">' + esc(T('run')) + '</button>';
+    html += '</div>';
+    html += '<p class="sc-note">' + esc(T('limitSteps')) + ' ' + esc(T('limitBranch')) + '</p>';
+    html += renderRunPlayer();
+    html += labeled(T('name'), textInput(' data-bind="edit-name" maxlength="80"', edit.name, ''));
+    html += labeled(T('description'), textInput(' data-bind="edit-desc" maxlength="200"', edit.desc || '', ''));
+    html += '<h3>' + esc(T('steps')) + '</h3>';
+    html += renderSteps(edit.steps, 'top', 0);
+    html += renderAdd('top', 0);
+    html += renderPreset(edit.id);
+    return html;
+  }
+
+  function renderLists() {
+    var html = '<p class="sc-note">' + esc(T('limitLists')) + '</p>';
+    var full = state.lists.length >= 30;
+    html += '<div class="sc-bar"><button type="button" data-act="new-list"' + (full ? ' disabled' : '') + '>' + esc(T('new')) + '</button></div>';
+    if (!state.lists.length) return html + '<p>' + esc(T('noLists')) + '</p>';
+    for (var i = 0; i < state.lists.length; i++) {
+      var row = state.lists[i];
+      var n = (row.items || []).length;
+      html += '<article class="sc-card"><h3>' + esc(row.name || row.id) + '</h3>';
+      html += '<p>' + esc(String(n)) + ' ' + esc(T('items')) + '</p>';
+      html += '<div class="sc-actions">';
+      html += '<button type="button" data-act="edit-list" data-id="' + esc(row.id) + '">' + esc(T('edit')) + '</button>';
+      html += '<button type="button" data-act="delete-list" data-id="' + esc(row.id) + '">' + esc(T('delete')) + '</button>';
+      html += '</div></article>';
+    }
+    return html;
+  }
+
+  function renderListEditor() {
+    var row = state.listEdit;
+    if (!row) return '';
+    var items = row.items || [];
+    var html = '<div class="sc-bar">';
+    html += '<button type="button" data-act="back">' + esc(T('back')) + '</button>';
+    html += '<button type="button" data-act="save-list">' + esc(T('save')) + '</button>';
+    html += '</div>';
+    html += '<p class="sc-note">' + esc(T('limitLists')) + '</p>';
+    html += labeled(T('name'), textInput(' data-bind="list-name" maxlength="80"', row.name, ''));
+    html += labeled(T('resetMinutes'), numInput(' data-bind="list-reset"', row.reset, 0, 10080));
+    html += '<h3>' + esc(T('items')) + '</h3>';
+    for (var i = 0; i < items.length; i++) {
+      html += '<div class="sc-card"><strong>' + esc(favoriteName(items[i])) + '</strong>';
+      html += '<div class="sc-actions">';
+      html += '<button type="button" data-act="item-up" data-index="' + i + '"' + (i === 0 ? ' disabled' : '') + '>' + esc(T('up')) + '</button>';
+      html += '<button type="button" data-act="item-down" data-index="' + i + '"' + (i >= items.length - 1 ? ' disabled' : '') + '>' + esc(T('down')) + '</button>';
+      html += '<button type="button" data-act="item-remove" data-index="' + i + '">' + esc(T('remove')) + '</button>';
+      html += '</div></div>';
+    }
+    if (items.length >= 40) html += '<p class="sc-note">' + esc(T('atLimit')) + '</p>';
+    else {
+      var favs = [];
+      for (var f = 0; f < state.favorites.length; f++) favs.push({ id: state.favorites[f].id, label: state.favorites[f].name });
+      html += labeled(T('favorite'), selectHtml(' data-k="list-add-fav"', favs, ''));
+      html += '<div class="sc-bar"><button type="button" data-act="item-add">' + esc(T('add')) + '</button></div>';
+    }
+    return html;
+  }
+
+  function renderDoor(door, i) {
+    var html = '<article class="sc-card">';
+    html += labeled(T('when'), selectHtml(fieldAttrs('door', null, 'type', null, i), doorTypes(), door.type || 'play'));
+    var scenes = [];
+    for (var s = 0; s < state.scenes.length; s++) scenes.push({ id: state.scenes[s].id, label: state.scenes[s].name || state.scenes[s].id });
+    html += labeled(T('tabAutomations'), selectHtml(fieldAttrs('door', null, 'scene', null, i), scenes, door.scene || ''));
+    var empty = door.type === 'time' ? T('firstPlayer') : T('allPlayers');
+    html += labeled(T('player'), playerSelect(fieldAttrs('door', null, 'player', null, i), door.player || '', false, empty));
+    if (door.type === 'time') {
+      html += labeled(T('hour'), numInput(fieldAttrs('door', null, 'hour', null, i), door.hour, 0, 23));
+      html += labeled(T('minute'), numInput(fieldAttrs('door', null, 'minute', null, i), door.minute, 0, 59));
+    }
+    if (door.type === 'track') {
+      html += labeled(T('field'), selectHtml(fieldAttrs('door', null, 'field', null, i), trackFields(), door.field || 'title'));
+      html += labeled(T('contains'), textInput(fieldAttrs('door', null, 'text', null, i), door.text || '', ' maxlength="200"'));
+    }
+    html += '<div class="sc-bar"><button type="button" data-act="remove-door" data-index="' + i + '">' + esc(T('remove')) + '</button></div>';
+    html += '</article>';
+    return html;
+  }
+
+  function renderTriggers() {
+    var html = '<p class="sc-note">' + esc(T('sunHelp')) + '</p>';
+    html += '<p class="sc-note">' + esc(T('limitClocks')) + ' ' + esc(T('limitTriggers')) + '</p>';
+    html += '<p class="sc-note">' + esc(String(T('clocksCount')).replace('%1', String(state.clockCount || 0))) + '</p>';
+    html += labeled(T('latitude'), textInput(' data-bind="sun-lat" maxlength="40"', state.sunLat, ''));
+    html += labeled(T('longitude'), textInput(' data-bind="sun-lon" maxlength="40"', state.sunLon, ''));
+    html += '<div class="sc-bar">';
+    html += '<button type="button" data-act="save-doors">' + esc(T('saveTriggers')) + '</button>';
+    html += '<button type="button" data-act="add-door">' + esc(T('add')) + '</button>';
+    html += '</div>';
+    if (!state.doors.length) html += '<p>' + esc(T('noTriggers')) + '</p>';
+    for (var i = 0; i < state.doors.length; i++) html += renderDoor(state.doors[i], i);
+    return html;
+  }
+
+  function renderToggles() {
+    if (!state.toggles.length) return '<p>' + esc(T('noToggles')) + '</p>';
+    var html = '';
+    for (var i = 0; i < state.toggles.length; i++) {
+      var row = state.toggles[i];
+      html += '<article class="sc-card"><h3>' + esc(row.key) + '</h3>';
+      html += '<p>' + esc(T('state')) + ': ' + esc(row.state === 'B' ? T('stateB') : T('stateA')) + '</p>';
+      html += '<div class="sc-bar"><button type="button" data-act="reset-toggle" data-toggle-key="' + esc(row.key) + '">' + esc(T('resetA')) + '</button></div>';
+      html += '</article>';
+    }
+    return html;
+  }
+
+  function renderTabs() {
+    var current = tabFor(state.view);
+    var tabs = [['automations', 'tabAutomations'], ['lists', 'tabLists'], ['triggers', 'tabTriggers'], ['toggles', 'tabToggles']];
+    var html = '<div class="sc-tabs">';
+    for (var i = 0; i < tabs.length; i++) {
+      var on = current === tabs[i][0];
+      html += '<button type="button" data-act="tab" data-tab="' + tabs[i][0] + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(T(tabs[i][1])) + '</button>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function render() {
+    var main = document.getElementById('sc-main');
+    if (!main) return;
+    if (state.unavailable) {
+      main.innerHTML = renderTabs() + '<p>' + esc(T('unavailable')) + '</p>';
+      return;
+    }
+    var html = renderTabs();
+    if (state.view === 'edit') html += renderEditor();
+    else if (state.view === 'automations') html += renderAutomationList();
+    else if (state.view === 'listedit') html += renderListEditor();
+    else if (state.view === 'lists') html += renderLists();
+    else if (state.view === 'triggers') html += renderTriggers();
+    else if (state.view === 'toggles') html += renderToggles();
+    main.innerHTML = html;
+  }
+
+  function applyField(el) {
+    if (!el || !el.getAttribute) return;
+    var bind = el.getAttribute('data-bind');
+    if (!bind) return;
+    var v = (el.type === 'checkbox') ? (el.checked ? '1' : '0') : el.value;
+    if (bind === 'edit-name' && state.edit) { state.edit.name = v; state.editDirty = true; return; }
+    if (bind === 'edit-desc' && state.edit) { state.edit.desc = v; state.editDirty = true; return; }
+    if (bind === 'rename' && state.rename) { state.rename.name = v; return; }
+    if (bind === 'list-name' && state.listEdit) { state.listEdit.name = v; state.listDirty = true; return; }
+    if (bind === 'list-reset' && state.listEdit) { state.listEdit.reset = v; state.listDirty = true; return; }
+    if (bind === 'sun-lat') { state.sunLat = v; state.doorsDirty = true; return; }
+    if (bind === 'sun-lon') { state.sunLon = v; state.doorsDirty = true; return; }
+    if (bind === 'run-player') { state.runPlayer = v; return; }
+    if (bind === 'alt-scene' || bind === 'alt-hour') {
+      var sid = el.getAttribute('data-scene');
+      if (!sid) return;
+      var alt = ensureAlt(sid);
+      if (bind === 'alt-scene') alt.alt = v;
+      else alt.hour = clampInt(v, 0, 23, 18);
+      refreshAlt(sid);
+      return;
+    }
+    if (bind === 'param') {
+      var loc = locate(el.getAttribute('data-path'));
+      if (!loc || !loc.step) return;
+      if (!loc.step.params) loc.step.params = {};
+      loc.step.params[el.getAttribute('data-field')] = v;
+      state.editDirty = true;
+      return;
+    }
+    if (bind === 'rule') {
+      var rloc = locate(el.getAttribute('data-path'));
+      var ri = parseInt(el.getAttribute('data-ri'), 10);
+      if (!rloc || !rloc.step || !rloc.step.params || !rloc.step.params.rules || !rloc.step.params.rules[ri]) return;
+      rloc.step.params.rules[ri][el.getAttribute('data-field')] = v;
+      state.editDirty = true;
+      return;
+    }
+    if (bind === 'door') {
+      var idx = parseInt(el.getAttribute('data-index'), 10);
+      if (!state.doors[idx]) return;
+      state.doors[idx][el.getAttribute('data-field')] = v;
+      state.doorsDirty = true;
+    }
+  }
+
+  function onInput(ev) { applyField(ev.target); }
+
+  function onChange(ev) {
+    applyField(ev.target);
+    var el = ev.target;
+    if (!el || !el.getAttribute) return;
+    var bind = el.getAttribute('data-bind');
+    var field = el.getAttribute('data-field');
+    if (bind === 'rule' && field === 'cond') {
+      var loc = locate(el.getAttribute('data-path'));
+      var ri = parseInt(el.getAttribute('data-ri'), 10);
+      if (loc && loc.step && loc.step.params.rules && loc.step.params.rules[ri]) normalizeRule(loc.step.params.rules[ri]);
+      render();
+      return;
+    }
+    if (bind === 'door' && field === 'type') render();
+  }
+
+  function duplicateName(name) {
+    var base = trim(name) || T('tabAutomations');
+    var used = {};
+    for (var i = 0; i < state.scenes.length; i++) used[state.scenes[i].name] = 1;
+    var n = 2;
+    var candidate = base + ' ' + n;
+    while (used[candidate] && n < 60) {
+      n += 1;
+      candidate = base + ' ' + n;
+    }
+    if (candidate.length > 80) candidate = candidate.substring(0, 80);
+    return candidate;
+  }
+
+  function saveEdit() {
+    if (state.busy || !state.edit) return Promise.resolve(false);
+    var name = trim(state.edit.name);
+    if (!name) { setStatus(T('needName')); return Promise.resolve(false); }
+    if (!state.edit.id && state.scenes.length >= 50) { setStatus(T('limitAutomations')); return Promise.resolve(false); }
+    var limit = overLimit(state.edit.steps, 0);
+    if (limit === 'branch') { setStatus(T('limitBranch')); return Promise.resolve(false); }
+    if (limit === 'steps') { setStatus(T('limitSteps')); return Promise.resolve(false); }
+    if (rulesTooMany(state.edit.steps)) { setStatus(T('limitRules')); return Promise.resolve(false); }
+    var steps = [];
+    for (var i = 0; i < state.edit.steps.length; i++) steps.push(packStep(state.edit.steps[i], 0));
+    var payload = { id: state.edit.id || '', name: name, desc: trim(state.edit.desc), steps: steps };
+    state.busy = true;
+    return rpc('', ['scenes', 'save', 'payload:' + JSON.stringify(payload)]).then(function (data) {
+      state.busy = false;
+      var id = data && data.result && data.result.id;
+      state.editDirty = false;
+      if (id && state.edit) state.edit.id = id;
+      return refresh().then(function () {
+        if (state.view === 'edit' && state.edit && state.edit.id) {
+          var scene = sceneById(state.edit.id);
+          if (scene) {
+            state.edit = { id: scene.id, name: scene.name || '', desc: scene.desc || '', steps: (scene.steps || []).map(hydrate) };
+            state.editDirty = false;
+            render();
+          }
+        }
+        setStatus(T('saved'));
+        return true;
+      });
+    }, function () {
+      state.busy = false;
+      setStatus(T('failed'));
+      return false;
+    });
+  }
+
+  function runId(id) {
+    if (!id) return;
+    if (!state.runPlayer) { setStatus(T('noPlayers')); return; }
+    rpc(state.runPlayer, ['scenes', 'run', id]).then(function () {
+      setStatus(T('ran'));
+    }, function () { setStatus(T('failed')); });
+  }
+
+  function duplicateScene(id) {
+    if (state.busy) return;
+    if (state.scenes.length >= 50) { setStatus(T('limitAutomations')); return; }
+    var scene = sceneById(id);
+    if (!scene) return;
+    var steps = [];
+    var src = scene.steps || [];
+    for (var i = 0; i < src.length; i++) steps.push(packStep(src[i], 0));
+    var payload = { id: '', name: duplicateName(scene.name), desc: scene.desc || '', steps: steps };
+    state.busy = true;
+    rpc('', ['scenes', 'save', 'payload:' + JSON.stringify(payload)]).then(function () {
+      state.busy = false;
+      setStatus(T('saved'));
+      return refresh();
+    }, function () {
+      state.busy = false;
+      setStatus(T('failed'));
+    });
+  }
+
+  function deleteScene(id) {
+    if (state.busy || !id) return;
+    if (!window.confirm(T('confirmDelete'))) return;
+    state.busy = true;
+    rpc('', ['scenes', 'delete', 'id:' + id]).then(function () {
+      state.busy = false;
+      if (state.edit && state.edit.id === id) {
+        state.edit = null;
+        state.editDirty = false;
+        state.view = 'automations';
+      }
+      setStatus(T('saved'));
+      return refresh();
+    }, function () {
+      state.busy = false;
+      setStatus(T('failed'));
+    });
+  }
+
+  function saveRename() {
+    if (state.busy || !state.rename) return;
+    var scene = sceneById(state.rename.id);
+    var name = trim(state.rename.name);
+    if (!scene || !name) { setStatus(T('needName')); return; }
+    var steps = [];
+    var src = scene.steps || [];
+    for (var i = 0; i < src.length; i++) steps.push(packStep(src[i], 0));
+    var payload = { id: scene.id, name: name, desc: scene.desc || '', steps: steps };
+    state.busy = true;
+    rpc('', ['scenes', 'save', 'payload:' + JSON.stringify(payload)]).then(function () {
+      state.busy = false;
+      state.rename = null;
+      setStatus(T('saved'));
+      return refresh();
+    }, function () {
+      state.busy = false;
+      setStatus(T('failed'));
+    });
+  }
+
+  function saveList() {
+    if (state.busy || !state.listEdit) return;
+    var row = state.listEdit;
+    var name = trim(row.name);
+    if (!name) { setStatus(T('needName')); return; }
+    if (!row.id && state.lists.length >= 30) { setStatus(T('limitLists')); return; }
+    var items = (row.items || []).slice(0, 40);
+    var payload = { id: row.id || '', name: name, reset: clampInt(row.reset, 0, 10080, 0), items: items };
+    state.busy = true;
+    rpc('', ['scenes', 'lists', 'save', 'payload:' + JSON.stringify(payload)]).then(function (data) {
+      state.busy = false;
+      var id = data && data.result && data.result.id;
+      state.listDirty = false;
+      if (id && state.listEdit) state.listEdit.id = id;
+      var keepId = state.listEdit && state.listEdit.id;
+      return refresh().then(function () {
+        if (state.view === 'listedit' && keepId) {
+          var fresh = listById(keepId);
+          if (fresh) {
+            state.listEdit = { id: fresh.id, name: fresh.name || '', reset: fresh.reset || 0, items: (fresh.items || []).slice() };
+            state.listDirty = false;
+            render();
+          }
+        }
+        setStatus(T('saved'));
+      });
+    }, function () {
+      state.busy = false;
+      setStatus(T('failed'));
+    });
+  }
+
+  function deleteList(id) {
+    if (state.busy || !id) return;
+    if (!window.confirm(T('confirmDeleteList'))) return;
+    state.busy = true;
+    rpc('', ['scenes', 'lists', 'delete', 'id:' + id]).then(function () {
+      state.busy = false;
+      if (state.listEdit && state.listEdit.id === id) {
+        state.listEdit = null;
+        state.listDirty = false;
+        state.view = 'lists';
+      }
+      setStatus(T('saved'));
+      return refresh();
+    }, function () {
+      state.busy = false;
+      setStatus(T('failed'));
+    });
+  }
+
+  function saveDoors() {
+    if (state.busy) return;
+    var clocks = 0;
+    var triggers = 0;
+    for (var i = 0; i < state.doors.length; i++) {
+      if (!state.doors[i].scene) { setStatus(T('triggerNeedsScene')); return; }
+      if ((state.doors[i].type || 'time') === 'time') clocks += 1;
+      else triggers += 1;
+    }
+    if (clocks > 20) { setStatus(T('limitClocks')); return; }
+    if (triggers > 40) { setStatus(T('limitTriggers')); return; }
+    var payload = {
+      lat: trim(state.sunLat),
+      lon: trim(state.sunLon),
+      doors: []
+    };
+    for (var d = 0; d < state.doors.length; d++) {
+      var door = state.doors[d];
+      payload.doors.push({
+        id: door.id || '',
+        type: door.type || 'play',
+        hour: clampInt(door.hour, 0, 23, 0),
+        minute: clampInt(door.minute, 0, 59, 0),
+        scene: door.scene,
+        player: door.player || '',
+        field: door.field || 'title',
+        text: door.text || ''
+      });
+    }
+    state.busy = true;
+    rpc('', ['scenes', 'doors', 'set', 'payload:' + JSON.stringify(payload)]).then(function () {
+      state.busy = false;
+      state.doorsDirty = false;
+      setStatus(T('saved'));
+      return refresh().then(function () { setStatus(T('saved')); });
+    }, function () {
+      state.busy = false;
+      setStatus(T('failed'));
+    });
+  }
+
+  function addDoor() {
+    var triggers = 0;
+    for (var i = 0; i < state.doors.length; i++) {
+      if ((state.doors[i].type || '') !== 'time') triggers += 1;
+    }
+    if (triggers >= 40) { setStatus(T('limitTriggers')); return; }
+    state.doors.push({
+      id: '',
+      type: 'play',
+      hour: 18,
+      minute: 0,
+      scene: (state.scenes[0] && state.scenes[0].id) || '',
+      player: '',
+      field: 'title',
+      text: ''
+    });
+    state.doorsDirty = true;
+    render();
+  }
+
+  function resetToggle(key) {
+    if (state.busy || !key) return;
+    state.busy = true;
+    rpc('', ['scenes', 'toggle', 'key:' + key, 'reset:1']).then(function () {
+      return rpcSoft('', ['scenes', 'toggles', 0, 200]);
+    }).then(function (res) {
+      state.busy = false;
+      state.toggles = parseToggles(res);
+      setStatus(T('saved'));
+      render();
+    }, function () {
+      state.busy = false;
+      setStatus(T('failed'));
+    });
+  }
+
+  function moveStep(path, dir) {
+    var loc = locate(path);
+    if (!loc) return;
+    var j = loc.index + dir;
+    if (j < 0 || j >= loc.list.length) return;
+    var item = loc.list.splice(loc.index, 1)[0];
+    loc.list.splice(j, 0, item);
+    state.editDirty = true;
+    render();
+  }
+
+  function addStep(path) {
+    var list = listAt(path);
+    if (!list) return;
+    var depth = path === 'top' ? 0 : 1;
+    var max = depth ? 12 : 20;
+    if (list.length >= max) { setStatus(depth ? T('limitBranch') : T('limitSteps')); return; }
+    var sel = findKey('addsel-' + path);
+    var id = sel && sel.value;
+    var m = moduleById(id);
+    if (!m) return;
+    if (depth && isBranchModule(m.id)) return;
+    list.push(newStep(m));
+    state.editDirty = true;
+    render();
+  }
+
+  function onClick(ev) {
+    var el = actNode(ev.target);
+    if (!el || el.disabled) return;
+    ev.preventDefault();
+    var act = el.getAttribute('data-act');
+    if (act === 'tab') {
+      var tab = el.getAttribute('data-tab');
+      if (tab === state.view) return;
+      if (!abandon()) return;
+      state.view = tab;
+      render();
+      return;
+    }
+    if (act === 'back') {
+      var dest = state.view === 'listedit' ? 'lists' : 'automations';
+      if (!abandon()) return;
+      state.view = dest;
+      render();
+      return;
+    }
+    if (act === 'new-scene') {
+      if (state.scenes.length >= 50) { setStatus(T('limitAutomations')); return; }
+      state.rename = null;
+      state.edit = { id: '', name: '', desc: '', steps: [] };
+      state.editDirty = false;
+      state.view = 'edit';
+      render();
+      return;
+    }
+    if (act === 'edit-scene') {
+      var scene = sceneById(el.getAttribute('data-id'));
+      if (!scene) return;
+      state.rename = null;
+      var steps = [];
+      for (var i = 0; i < (scene.steps || []).length; i++) steps.push(hydrate(scene.steps[i]));
+      state.edit = { id: scene.id, name: scene.name || '', desc: scene.desc || '', steps: steps };
+      state.editDirty = false;
+      state.view = 'edit';
+      render();
+      return;
+    }
+    if (act === 'rename-scene') {
+      var named = sceneById(el.getAttribute('data-id'));
+      if (!named) return;
+      state.rename = { id: named.id, name: named.name || '' };
+      render();
+      return;
+    }
+    if (act === 'rename-cancel') { state.rename = null; render(); return; }
+    if (act === 'rename-save') { saveRename(); return; }
+    if (act === 'duplicate-scene') { duplicateScene(el.getAttribute('data-id')); return; }
+    if (act === 'delete-scene') { deleteScene(el.getAttribute('data-id')); return; }
+    if (act === 'run-scene') { runId(el.getAttribute('data-id')); return; }
+    if (act === 'save-scene') { saveEdit(); return; }
+    if (act === 'run-edit') {
+      saveEdit().then(function (ok) {
+        if (ok && state.edit && state.edit.id) runId(state.edit.id);
+      });
+      return;
+    }
+    if (act === 'copy') { copyText(codeText('data-url-for', el.getAttribute('data-url-for'))); return; }
+    if (act === 'copy-alt') {
+      var aid = el.getAttribute('data-alt-for');
+      var alt = ensureAlt(aid);
+      if (!alt.alt) { setStatus(T('needAlt')); return; }
+      copyText(altUrl(aid));
+      return;
+    }
+    if (act === 'up') { moveStep(el.getAttribute('data-path'), -1); return; }
+    if (act === 'down') { moveStep(el.getAttribute('data-path'), 1); return; }
+    if (act === 'remove-step') {
+      var loc = locate(el.getAttribute('data-path'));
+      if (!loc) return;
+      loc.list.splice(loc.index, 1);
+      state.editDirty = true;
+      render();
+      return;
+    }
+    if (act === 'add-step') { addStep(el.getAttribute('data-path')); return; }
+    if (act === 'add-rule') {
+      var rloc = locate(el.getAttribute('data-path'));
+      if (!rloc || !rloc.step) return;
+      if (!rloc.step.params) rloc.step.params = {};
+      if (!rloc.step.params.rules) rloc.step.params.rules = [];
+      if (rloc.step.params.rules.length >= 12) { setStatus(T('limitRules')); return; }
+      rloc.step.params.rules.push(blankRule(firstCond()));
+      state.editDirty = true;
+      render();
+      return;
+    }
+    if (act === 'remove-rule') {
+      var ploc = locate(el.getAttribute('data-path'));
+      var ri = parseInt(el.getAttribute('data-ri'), 10);
+      if (!ploc || !ploc.step || !ploc.step.params || !ploc.step.params.rules) return;
+      if (ploc.step.params.rules.length <= 1) ploc.step.params.rules[0] = blankRule(firstCond());
+      else ploc.step.params.rules.splice(ri, 1);
+      state.editDirty = true;
+      render();
+      return;
+    }
+    if (act === 'day') {
+      var dloc = locate(el.getAttribute('data-path'));
+      var dri = parseInt(el.getAttribute('data-ri'), 10);
+      var day = el.getAttribute('data-day');
+      if (!dloc || !dloc.step || !dloc.step.params.rules || !dloc.step.params.rules[dri]) return;
+      var rule = dloc.step.params.rules[dri];
+      var days = String(rule.days || '').split(',').filter(function (x) { return !!x; });
+      var at = days.indexOf(day);
+      if (at >= 0) days.splice(at, 1);
+      else days.push(day);
+      days.sort();
+      rule.days = days.join(',');
+      state.editDirty = true;
+      render();
+      return;
+    }
+    if (act === 'reset-toggle') { resetToggle(el.getAttribute('data-toggle-key')); return; }
+    if (act === 'new-list') {
+      if (state.lists.length >= 30) { setStatus(T('limitLists')); return; }
+      state.listEdit = { id: '', name: '', reset: 0, items: [] };
+      state.listDirty = false;
+      state.view = 'listedit';
+      render();
+      return;
+    }
+    if (act === 'edit-list') {
+      var row = listById(el.getAttribute('data-id'));
+      if (!row) return;
+      state.listEdit = { id: row.id, name: row.name || '', reset: row.reset || 0, items: (row.items || []).slice() };
+      state.listDirty = false;
+      state.view = 'listedit';
+      render();
+      return;
+    }
+    if (act === 'delete-list') { deleteList(el.getAttribute('data-id')); return; }
+    if (act === 'save-list') { saveList(); return; }
+    if (act === 'item-add') {
+      if (!state.listEdit) return;
+      var sel = findKey('list-add-fav');
+      var fid = sel && sel.value;
+      if (!fid) return;
+      if (!state.listEdit.items) state.listEdit.items = [];
+      if (state.listEdit.items.length >= 40) { setStatus(T('atLimit')); return; }
+      state.listEdit.items.push(fid);
+      state.listDirty = true;
+      render();
+      return;
+    }
+    if (act === 'item-remove' || act === 'item-up' || act === 'item-down') {
+      if (!state.listEdit || !state.listEdit.items) return;
+      var index = parseInt(el.getAttribute('data-index'), 10);
+      if (act === 'item-remove') state.listEdit.items.splice(index, 1);
+      else {
+        var dir = act === 'item-up' ? -1 : 1;
+        var j = index + dir;
+        if (j < 0 || j >= state.listEdit.items.length) return;
+        var moved = state.listEdit.items.splice(index, 1)[0];
+        state.listEdit.items.splice(j, 0, moved);
+      }
+      state.listDirty = true;
+      render();
+      return;
+    }
+    if (act === 'add-door') { addDoor(); return; }
+    if (act === 'remove-door') {
+      if (!window.confirm(T('confirmDeleteTrigger'))) return;
+      var di = parseInt(el.getAttribute('data-index'), 10);
+      state.doors.splice(di, 1);
+      state.doorsDirty = true;
+      render();
+      return;
+    }
+    if (act === 'save-doors') saveDoors();
+  }
+
+  function parentTheme() {
+    try {
+      if (!window.parent || window.parent === window) return null;
+      var doc = window.parent.document;
+      if (!doc) return null;
+      var view = doc.defaultView || window.parent;
+      var nodes = [];
+      if (window.frameElement && window.frameElement.parentElement) nodes.push(window.frameElement.parentElement);
+      if (doc.body) nodes.push(doc.body);
+      if (doc.documentElement) nodes.push(doc.documentElement);
+      var color = '';
+      var bg = '';
+      for (var i = 0; i < nodes.length; i++) {
+        var cs = view.getComputedStyle(nodes[i]);
+        if (!cs) continue;
+        if (!color && cs.color) color = cs.color;
+        var b = cs.backgroundColor;
+        if (!bg && b && b !== 'transparent' && b !== 'rgba(0, 0, 0, 0)') bg = b;
+      }
+      if (!color && !bg) return null;
+      return { color: color, bg: bg };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function applyTheme() {
+    var theme = parentTheme();
+    var root = document.documentElement;
+    var app = document.getElementById('scenes-app');
+    if (theme) {
+      if (root.className.indexOf('sc-embed') < 0) root.className += (root.className ? ' ' : '') + 'sc-embed';
+      if (theme.color) {
+        root.style.color = theme.color;
+        root.style.setProperty('--sc-fg', theme.color);
+      }
+      if (theme.bg) {
+        root.style.backgroundColor = theme.bg;
+        root.style.setProperty('--sc-bg', theme.bg);
+      }
+      if (document.body) {
+        if (theme.color) document.body.style.color = theme.color;
+        if (theme.bg) document.body.style.backgroundColor = theme.bg;
+      }
+      return;
+    }
+    if (app && app.className.indexOf('sc-scheme') < 0) app.className += (app.className ? ' ' : '') + 'sc-scheme';
+  }
+
+  function init() {
+    loadI18n();
+    applyTheme();
+    var app = document.getElementById('scenes-app');
+    if (!app) return;
+    app.addEventListener('click', onClick);
+    app.addEventListener('input', onInput);
+    app.addEventListener('change', onChange);
+    app.addEventListener('keydown', function (ev) {
+      if ((ev.key === 'Enter' || ev.keyCode === 13) && ev.target && ev.target.tagName !== 'TEXTAREA') ev.preventDefault();
+    });
+    window.addEventListener('beforeunload', function (ev) {
+      if (!dirtyOf()) return;
+      ev.preventDefault();
+      ev.returnValue = '';
+    });
+    if (typeof fetch !== 'function' || typeof Promise === 'undefined') {
+      setStatus(T('unavailable'));
+      return;
+    }
+    refresh();
+    loadSubs();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+
+[% PROCESS settings/footer.html %]

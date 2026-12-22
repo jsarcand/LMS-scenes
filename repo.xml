@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extensions>
+  <details>
+    <title lang="EN">Automations</title>
+    <title lang="FR">Automatisations</title>
+  </details>
+  <plugins>
+    <plugin name="Scenes" version="0.2.1" minTarget="8.0" maxTarget="*">
+      <title lang="EN">Automations</title>
+      <title lang="FR">Automatisations</title>
+      <desc lang="EN">Named automations for players, presets, A/B toggles, track triggers and the Extras menu.</desc>
+      <desc lang="FR">Automatisations nommées pour les platines, les préréglages, les bascules A/B, les déclencheurs de titre et le menu Extras.</desc>
+      <changes lang="EN">0.2.1: Named automations, with steps, clocks, player and track triggers, and A/B toggles.</changes>
+      <changes lang="FR">0.2.1 : Automatisations nommées, avec étapes, horloges, déclencheurs de platine et de titre, et bascules A/B.</changes>
+      <category>tools</category>
+      <creator>JS Arcand assisted by Grok</creator>
+      <email>info@jsarcand.com</email>
+      <link>https://github.com/jsarcand/LMS-scenes</link>
+      <url>https://github.com/jsarcand/LMS-scenes/releases/download/v0.2.1/Scenes-0.2.1.zip</url>
+      <sha>f200d4bed4685d08848991bebfa6264ae96f42d1</sha>
+    </plugin>
+  </plugins>
+</extensions>
